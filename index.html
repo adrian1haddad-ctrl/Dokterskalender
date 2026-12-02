@@ -1067,6 +1067,52 @@ body[data-page=taken] #taskPanel .tabs2,body[data-page=taken] #paneT{display:non
 @media(max-width:600px){.tdplan{margin-left:0}}
 
 .dayrow-below{margin-top:16px}
+
+/* ===== warmere kleuren en beter leesbare tekst ===== */
+:root[data-skin=terminal]{--bg:#1c1e26;--card:#262a35;--cell:#2d3240;--ink:#f5f3ee;--soft:#b9bcc8;--line:#3d4252;--other:#21242d;--night:#232733;
+  --acc:#5fd4c0;--accInk:#0f2925;--warn:#ff8a7a;--k1:#5fd4c0;--k2:#ffc46b;--k3:#ff8a7a;--k4:#b9a3ff;--k5:#7cc4ff}
+body{font-size:17px;font-weight:700}
+:root[data-skin=terminal] input,:root[data-skin=terminal] select,:root[data-skin=terminal] textarea,:root[data-skin=terminal] button{font-weight:800}
+:root[data-skin=terminal] h1{color:var(--ink)}
+.hello{color:var(--k1)!important;font-size:15px}
+.btn{font-size:16px}
+:root[data-skin=terminal] .btn.primary,:root[data-skin=terminal] .fab{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--accInk)!important;box-shadow:0 6px 18px rgba(0,0,0,.3)!important}
+.seclbl,.sblbl{color:var(--k2)!important;font-size:13.5px!important}
+.page .phd h3,.panel h3{color:var(--k1)}
+.ev b,.ev .t b{font-size:17px}
+.ev small,.ev .meta{font-size:14px;color:var(--soft)}
+.blk b{font-size:15px}.blk small{font-size:13px}.blk[data-big="1"] b{font-size:16px}.blk[data-big="1"] small{font-size:14px}
+.hours div{font-size:13px;color:var(--soft)}
+.in{font-size:17px}
+.types button{font-size:14.5px;min-height:38px}
+.shopul li .nm,.tdrow .tx{font-size:16.5px}.tdrow .tx small,.shopul li small,.prow .pn small,.prow .pl small,.brow>span small{font-size:13.5px}
+.prow .pn b{font-size:16.5px}.brow span{font-size:15px}
+.cocard .ch b{font-size:17px}.cocard .ch small{font-size:13.5px}
+.nav button[data-go]{font-size:16.5px;font-weight:800}
+.nav .navl{color:var(--k2)}
+.nav button[data-go] span{font-size:17px}
+.nav button[data-go="agenda"] span{color:var(--k1)}
+.nav button[data-go="coschappen"] span,.nav button[data-go="tentamens"] span{color:var(--k4)}
+.nav button[data-go="boodschappen"] span,.nav button[data-go="budget"] span{color:var(--k2)}
+.nav button[data-go="vandaag"] span,.nav button[data-go="todo"] span,.nav button[data-go="taken"] span{color:var(--k5)}
+.nav button[data-go].on{box-shadow:inset 3px 0 0 var(--acc)}.nav button[data-go].on span{color:var(--acc)}
+.nav{background:#232733}
+.panel{border-top:3px solid color-mix(in srgb,var(--acc) 55%,var(--line))}
+#budPage.panel{border-top-color:color-mix(in srgb,var(--k2) 60%,var(--line))}
+#shopPage.panel{border-top-color:color-mix(in srgb,#6dff8c 50%,var(--line))}
+#todoPage.panel{border-top-color:color-mix(in srgb,var(--k5) 60%,var(--line))}
+#coPage.panel,#exPage.panel{border-top-color:color-mix(in srgb,var(--k4) 60%,var(--line))}
+.pair{border-color:var(--k1);background:color-mix(in srgb,var(--k1) 7%,transparent)}
+.pushask{border-color:var(--k5);background:color-mix(in srgb,var(--k5) 7%,transparent)}
+.toast{font-size:15px}
+.nowline,.nowline::before{background:var(--warn)}
+.tdrow .tx .pr,.tdgrp.late>b{color:var(--k3)}
+@media(max-width:600px){
+  body{font-size:16.5px}
+  #addBtn{display:inline-flex!important;align-items:center;flex:none}
+  .search{flex:1 1 auto!important;min-width:0}
+  .ev b,.ev .t b{font-size:16.5px}
+}
 </style>
 </head>
 <body>
@@ -1371,6 +1417,17 @@ body[data-page=taken] #taskPanel .tabs2,body[data-page=taken] #paneT{display:non
 </div></div>
 <div class="remind" id="remind" hidden role="alert"><p id="remWhen">Over 5 minuten</p><b id="remTitle"></b><div class="row"><button class="btn primary" id="remIn">Nu inchecken</button><button class="btn" id="remOk">Oké</button></div></div>
 <div class="alarm" id="alarm" hidden role="alertdialog" aria-label="Te laat"><div class="box"><div class="aleyes" aria-hidden="true"><div class="eye"><i></i></div><div class="eye"><i></i></div></div><p>Je bent niet ingecheckt</p><h2 id="alTitle"></h2><p id="alPlan"></p><div class="late" id="alLate"></div><div class="acts"><button class="go" id="alIn">Nu inchecken</button><button id="alSnooze">5 min uitstellen</button><button id="alSkip">Overslaan</button></div></div></div>
+<div class="qa" id="tdq" hidden role="dialog" aria-modal="true" aria-label="Nieuwe taak"><div class="qabox panel">
+  <form id="tdqForm" autocomplete="off">
+    <div class="qahd"><h3>Nieuwe taak</h3><span>komt op je to-do</span><button type="button" class="qax" id="tdqX" aria-label="Sluiten">×</button></div>
+    <input class="in" id="tdqIn" maxlength="120" placeholder="Wat moet je nog doen?">
+    <p class="sblbl">Hoe lang duurt het</p><div class="types" id="tdqMin"></div>
+    <p class="sblbl">Wanneer moet het af</p><div class="types" id="tdqDue"></div><input class="in" type="date" id="tdqDate" hidden aria-label="Kies een datum" style="margin-top:8px;max-width:220px">
+    <p class="sblbl">Soort</p><div class="types" id="tdqCat"></div>
+    <div class="types" style="margin-top:10px"><button type="button" id="tdqPrio" style="--c:#ff8a7a">! Belangrijk</button></div>
+    <button class="btn primary" type="submit" style="width:100%;margin-top:16px">Zet op je to-do</button>
+  </form>
+</div></div>
 <button class="fab" id="fab" aria-label="Nieuwe activiteit">+</button>
 <button class="fab vfab" id="vfab" aria-label="Inspreken">◉</button>
 <div class="focus" id="focus" hidden role="dialog" aria-label="Focus"><div class="fbox">
@@ -3321,6 +3378,29 @@ function remSched(force){clearTimeout(pushRemT);pushRemT=setTimeout(()=>{if(!sto
 setInterval(()=>remSched(),5*6e4);
 setTimeout(()=>{pushUI();if(localStorage.getItem('dk-push')==='1')pushSubscribe(false).catch(()=>{})},2500);
 drawTodo();
+
+
+// snelle taak via de knop + Taak
+function tdChips(p){const set=(id,h)=>{const el=$(id);if(el)el.innerHTML=h};
+  set(p+'Min',TD_MIN.map(([m,l])=>`<button type="button" data-tdmin="${m}" class="${tdOpt.min===m?'on':''}" style="--c:#5fd4c0">${l}</button>`).join(''));
+  set(p+'Due',TD_DUE.map(([v,l])=>`<button type="button" data-tddue="${v}" class="${tdOpt.due===v?'on':''}" style="--c:#ffc46b">${l}</button>`).join(''));
+  set(p+'Cat',TD_CAT.map(([v,l,c])=>`<button type="button" data-tdcat="${v}" class="${tdOpt.cat===v?'on':''}" style="--c:${c}">${l}</button>`).join(''));
+  if($(p+'Date'))$(p+'Date').hidden=tdOpt.due!=='k';if($(p+'Prio'))$(p+'Prio').classList.toggle('on',tdOpt.prio)}
+function openTdq(o){if(o){tdOpt.due='';tdOpt.cat='';tdOpt.prio=false;$('tdqIn').value='';$('tdqDate').value='';tdChips('tdq')}$('tdq').hidden=!o;if(o)setTimeout(()=>$('tdqIn').focus(),30)}
+$('addBtn').textContent='+ Taak';$('addBtn').setAttribute('aria-label','Nieuwe taak voor je to-do');
+$('addBtn').replaceWith($('addBtn').cloneNode(true));$('addBtn').addEventListener('click',()=>openTdq(true));
+$('tdqX').addEventListener('click',()=>openTdq(false));
+$('tdq').addEventListener('click',ev=>{if(ev.target===$('tdq'))return openTdq(false);
+  const m=ev.target.closest('[data-tdmin]');if(m){tdOpt.min=+m.dataset.tdmin;localStorage.setItem('dk-tdmin',tdOpt.min);return tdChips('tdq')}
+  const d=ev.target.closest('[data-tddue]');if(d){tdOpt.due=tdOpt.due===d.dataset.tddue?'':d.dataset.tddue;tdChips('tdq');if(tdOpt.due==='k'){$('tdqDate').min=todayK;$('tdqDate').focus()}return}
+  const c=ev.target.closest('[data-tdcat]');if(c){tdOpt.cat=tdOpt.cat===c.dataset.tdcat?'':c.dataset.tdcat;return tdChips('tdq')}
+  if(ev.target.closest('#tdqPrio')){tdOpt.prio=!tdOpt.prio;return tdChips('tdq')}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('tdq').hidden)openTdq(false)});
+$('tdqForm').addEventListener('submit',ev=>{ev.preventDefault();const v=$('tdqIn').value.trim();if(!v){$('tdqIn').focus();return}
+  let due='';if(tdOpt.due==='k'){due=$('tdqDate').value;if(!due){toast('Kies eerst een datum');$('tdqDate').focus();return}}else due=tdDueKey(tdOpt.due);
+  const t={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),text:v.slice(0,120),min:tdOpt.min,at:Date.now(),due,cat:tdOpt.cat,prio:tdOpt.prio,u:Date.now()};
+  tasks.push(t);saveTasks();openTdq(false);tdOpt.due='';tdOpt.cat='';tdOpt.prio=false;drawTodo();renderView();
+  toast('Op je to-do gezet',false,{label:'Bekijk',fn:()=>goPage('todo')})});
 
 }
 </script>
