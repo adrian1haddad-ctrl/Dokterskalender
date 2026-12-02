@@ -1150,6 +1150,36 @@ body{background:var(--bg)}
 
 :root[data-skin=terminal] body,html{background:#070a10!important;background-image:none!important}
 .toets b{color:#ff4d6a}
+
+/* ===== donker met alle felle kleuren ===== */
+:root[data-skin=terminal]{--k1:#3d9bff;--k2:#ffc145;--k3:#ff4d6a;--k4:#b388ff;--k5:#3ddc84;--k6:#ff6ec7;--k7:#2ee6d6}
+.hello{color:var(--k5)!important}
+.seclbl,.sblbl{color:var(--k2)!important}
+.nav .navl{color:var(--k2)}
+.nav button[data-go="agenda"] span{color:var(--k1)}
+.nav button[data-go="coschappen"] span{color:var(--k7)}
+.nav button[data-go="tentamens"] span{color:var(--k3)}
+.nav button[data-go="boodschappen"] span{color:var(--k5)}
+.nav button[data-go="budget"] span{color:var(--k2)}
+.nav button[data-go="vandaag"] span{color:var(--k6)}
+.nav button[data-go="todo"] span{color:var(--k4)}
+.nav button[data-go="taken"] span{color:var(--k2)}
+.nav button[data-go="instellingen"] span,.nav button[data-go="gegevens"] span{color:#c6d2e6}
+.panel{border-top:3px solid var(--k1)}
+#coPage.panel{border-top-color:var(--k7)}#coPage h3{color:var(--k7)}
+#exPage.panel{border-top-color:var(--k3)}#exPage h3{color:var(--k3)}
+#shopPage.panel{border-top-color:var(--k5)}#shopPage h3{color:var(--k5)}
+#budPage.panel{border-top-color:var(--k2)}#budMonth{color:var(--k2)!important}
+#todoPage.panel{border-top-color:var(--k4)}#todoPage h3{color:var(--k4)}
+#taskPanel.panel{border-top-color:var(--k2)}
+#dash.panel{border-top-color:var(--k6)}
+.pair{border-color:var(--k5);background:color-mix(in srgb,var(--k5) 7%,var(--bg))}
+.pushask{border-color:var(--k4);background:color-mix(in srgb,var(--k4) 8%,var(--bg))}
+.pot,.bdebt{background:var(--cell)}.bdebt{background:color-mix(in srgb,var(--k3) 10%,var(--cell))}
+.shopcats button.on{color:#fff}
+
+.blk{background:color-mix(in srgb,var(--ac,var(--c)) 24%,#0b1019)!important;border-left:4px solid var(--ac,var(--c))!important}.blk small{color:color-mix(in srgb,var(--ac,var(--c)) 45%,#ffffff)!important}
+.blk b{color:#fff!important}
 </style>
 </head>
 <body>
