@@ -878,6 +878,31 @@ body.ready .chip,body.ready .ev:not(.focus),body.ready .blk:not(.hl),body.ready 
 .pair p{margin:4px 0 8px;font-size:13px;color:var(--soft)}
 .pair .row{display:flex;gap:8px}.pair .row .in{flex:1;min-width:0}
 .pairx{background:none;border:0;color:var(--soft);font:inherit;font-size:12px;padding:8px 0 0;cursor:pointer;text-decoration:underline}
+/* lichter donker thema */
+:root[data-skin=terminal]{--bg:#1c1f24;--card:#252930;--cell:#2c3038;--ink:#f2f4f7;--soft:#a7aeb9;--line:#3b414b;--other:#20232a;--night:#22262d;--shadow:0 1px 2px rgba(0,0,0,.25),0 10px 30px -18px rgba(0,0,0,.6)}
+:root[data-skin=terminal] body{background:#1c1f24!important;background-image:none!important}
+:root[data-skin=terminal] body::before,:root[data-skin=terminal] body::after{display:none!important}
+:root[data-skin=terminal] .panel,:root[data-skin=terminal] .board{background:#252930!important;border-color:#3b414b!important}
+:root[data-skin=terminal] .btn,:root[data-skin=terminal] .seg,:root[data-skin=terminal] .search,:root[data-skin=terminal] .in{background:#2c3038;border-color:#454c57}
+:root[data-skin=terminal] .btn.primary,:root[data-skin=terminal] .fab{background:#f2f4f7!important;color:#1c1f24!important;box-shadow:0 6px 18px rgba(0,0,0,.35)!important}
+:root[data-skin=terminal] .seg button.on,:root[data-skin=terminal] .seg [aria-pressed=true]{background:#f2f4f7;color:#1c1f24}
+:root[data-skin=terminal] *{text-shadow:none!important}
+:root[data-skin=terminal] .wk,:root[data-skin=terminal] #wkScroll,:root[data-skin=terminal] .col{background-color:transparent}
+.evmenu,.ovbox,.fbx,.qabox,.vbox{background:#252930!important}
+.dc,.rg,.task,.gapc{background:#2c3038}
+#voiceBtn,#vfab{display:none!important}
+/* coschappen */
+.cosch{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;background:var(--cell)}
+.cosch .ch{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.cosch .ch b{font-size:15px}.cosch .ch span{font-size:12px;color:var(--soft)}
+.cosch .vbar2{height:8px;border-radius:5px;background:#3b414b;margin:8px 0 4px;overflow:hidden}.cosch .vbar2 i{display:block;height:100%;background:#4fd8ff;border-radius:5px}
+.cosch small{display:block;color:var(--soft);font-size:12px}
+.toets{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;margin-bottom:12px;background:var(--cell)}
+.toets b{font-size:22px;color:#ffb020;min-width:44px;text-align:center}.toets span{font-size:13px}.toets small{display:block;color:var(--soft);font-size:12px}
+.rotlist{list-style:none;margin:6px 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}
+.rotlist li{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:6px 8px;font-size:13px}
+.rotlist li span{flex:1}.rotlist li button{background:none;border:0;color:var(--soft);font-size:16px;cursor:pointer}
+.rotform{display:grid;grid-template-columns:1fr 1fr;gap:6px}.rotform input:first-child{grid-column:1/-1}.rotform button{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -925,6 +950,7 @@ body.ready .chip,body.ready .ev:not(.focus),body.ready .blk:not(.hl),body.ready 
     <aside>
       <div class="panel dash" id="dash">
         <div class="dhd"><h3>Vandaag</h3><span id="dDate"></span></div>
+        <div id="dCo"></div>
         <div class="rings" id="dRings"></div>
         <div class="dgrid">
           <div class="dc"><span>Streak</span><b id="dStreak">0</b><small>werkdagen op schema</small></div>
@@ -992,6 +1018,11 @@ body.ready .chip,body.ready .ev:not(.focus),body.ready .blk:not(.hl),body.ready 
         <input type="checkbox" id="cWork" hidden>
         <input type="checkbox" id="cFocus" hidden>
         <label class="check"><input type="checkbox" id="cShift"> Persoonlijke activiteiten opschuiven bij uitlopen</label>
+        <div class="split"></div>
+        <h3>Coschappen</h3>
+        <p class="note" style="margin-bottom:6px">Zet je coschappen erin. Bovenaan zie je dan in welke week je zit en hoeveel er nog over is.</p>
+        <ul class="rotlist" id="rotList"></ul>
+        <div class="rotform"><input class="in" id="rotName" placeholder="Bijv. Interne geneeskunde, Gelre Apeldoorn"><input class="in" type="date" id="rotFrom" aria-label="Begin"><input class="in" type="date" id="rotTo" aria-label="Einde"><button class="btn" id="rotAdd" type="button">Coschap toevoegen</button></div>
         <button class="btn" id="testAlarm" type="button" hidden>Alarm testen</button>
         
       </div></details>
@@ -1041,7 +1072,8 @@ body.ready .chip,body.ready .ev:not(.focus),body.ready .blk:not(.hl),body.ready 
         <form id="form" autocomplete="off">
           <div class="qahd"><h3 id="formTitle">Toevoegen</h3><span id="qaWhen"></span><button type="button" class="qax" id="qaX" aria-label="Sluiten">×</button></div>
           <details class="typebox" id="typeBox"><summary><span class="lbl">Soort</span></summary>
-            <div class="typelist"><div><span class="lbl">Werk</span><div class="types" id="typesWork"></div></div>
+            <div class="typelist"><div><span class="lbl">Coschappen</span><div class="types" id="typesCo"></div></div>
+            <div><span class="lbl">Werk</span><div class="types" id="typesWork"></div></div>
             <div><span class="lbl">Persoonlijk</span><div class="types" id="typesMe"></div></div>
             <div><span class="lbl">Regelen & onderweg</span><div class="types" id="typesReg"></div></div>
             <details class="subbox"><summary><span class="lbl">Leren per specialisme</span><span class="chev" aria-hidden="true"></span></summary><div class="types" id="typesSpec" style="margin-top:6px"></div></details></div>
@@ -1158,6 +1190,16 @@ const TYPES=[
  {id:'poli',g:'w',label:'Poli',emoji:'🩺',color:'#5f7a94',start:'08:30',end:'17:00',work:true},
  {id:'ok',g:'w',label:'OK',emoji:'🧤',color:'#5f7a94',start:'08:00',end:'16:30',work:true},
  {id:'kliniek',g:'w',label:'Kliniek',emoji:'🛏️',color:'#5f7a94',start:'08:00',end:'17:00',work:true},
+ {id:'coschap',g:'w',co:1,label:'Coschap',emoji:'🩺',color:'#5f7a94',start:'08:00',end:'17:00',work:true},
+ {id:'coavond',g:'w',co:1,label:'Avond-/weekenddienst',emoji:'🌙',color:'#5f7a94',start:'17:00',end:'23:00',work:true},
+ {id:'overdracht',g:'w',co:1,label:'Overdracht',emoji:'🔁',color:'#5f7a94',start:'08:00',end:'08:30',work:true},
+ {id:'visite',g:'w',co:1,label:'Visite',emoji:'🛏️',color:'#5f7a94',start:'09:00',end:'11:00',work:true},
+ {id:'poligang',g:'w',co:1,label:'Meelopen poli',emoji:'🩻',color:'#5f7a94',start:'13:00',end:'17:00',work:true},
+ {id:'presentatie',g:'w',co:1,label:'Casus presenteren',emoji:'📊',color:'#5f7a94',start:'',end:'',work:true},
+ {id:'onderwijsco',g:'w',co:1,label:'Onderwijs / refereeravond',emoji:'🎓',color:'#5f7a94',start:'',end:'',work:true},
+ {id:'kpb',g:'w',co:1,label:'KPB / beoordeling',emoji:'📝',color:'#5f7a94',start:'',end:'',work:true},
+ {id:'toets',g:'w',co:1,label:'Toets / tentamen',emoji:'🧪',color:'#5f7a94',start:'09:00',end:'12:00',work:false},
+ {id:'zelfstudie',g:'m',co:1,label:'Zelfstudie coschap',emoji:'📖',color:'#6e8f6b',start:'19:30',end:'21:00',work:false},
  {id:'huisarts',g:'w',label:'Huisarts',emoji:'🧑‍⚕️',color:'#5f7a94',start:'08:00',end:'17:00',work:true},
  {id:'overleg',g:'w',label:'Overleg/MDO',emoji:'🗣️',color:'#5f7a94',start:'',end:'',work:true},
  {id:'nascholing',g:'w',label:'Nascholing',emoji:'📚',color:'#6e8f6b',start:'09:00',end:'17:00',work:false,points:true},
@@ -1192,7 +1234,7 @@ const TYPES=[
  {id:'bellen',g:'m',r:1,nb:1,label:'Bellen & mailen',emoji:'📞',color:'#6b7076',start:'',end:'',work:false},
  {id:'prive',g:'m',label:'Overig privé',emoji:'📌',color:'#6b7076',start:'',end:'',work:false}];
 const T=Object.fromEntries(TYPES.map(t=>[t.id,t]));
-const LABIC={"dag": "☀︎", "avond": "◐", "nacht": "☾", "weekend": "✚", "achter": "⌁", "poli": "⚕︎", "ok": "✂︎", "kliniek": "⊞", "huisarts": "⌂", "overleg": "⁂", "nascholing": "⌬", "vrij": "◌", "studie": "⚗︎", "workout": "⚡︎", "gnk": "✎︎", "kennis": "◈", "gamen": "▶︎", "film": "◉", "douchen": "≋", "koken": "♨︎", "eten": "⊕", "prive": "✱", "slaap": "☽", "brieven": "✉︎", "onderwijs": "⌖", "onderzoek": "⌕", "casus": "⁇", "hardlopen": "»", "wandelen": "⇢", "meditatie": "◎", "sociaal": "⚇", "lezen": "▤", "muziek": "♪", "dutje": "◔", "taak": "▣", "reis": "⇄", "boodschappen": "⊡", "huishouden": "⌗", "admin": "▦", "afspraak": "⊙", "bellen": "☏"};
+const LABIC={"dag": "☀︎", "avond": "◐", "nacht": "☾", "weekend": "✚", "achter": "⌁", "poli": "⚕︎", "ok": "✂︎", "kliniek": "⊞", "huisarts": "⌂", "overleg": "⁂", "nascholing": "⌬", "vrij": "◌", "studie": "⚗︎", "workout": "⚡︎", "gnk": "✎︎", "kennis": "◈", "gamen": "▶︎", "film": "◉", "douchen": "≋", "koken": "♨︎", "eten": "⊕", "prive": "✱", "slaap": "☽", "coschap": "✚", "coavond": "◐", "overdracht": "⟳", "visite": "⌸", "poligang": "⚕︎", "presentatie": "▭", "onderwijsco": "❖", "kpb": "★", "toets": "⚑", "zelfstudie": "✦", "brieven": "✉︎", "onderwijs": "⌖", "onderzoek": "⌕", "casus": "⁇", "hardlopen": "»", "wandelen": "⇢", "meditatie": "◎", "sociaal": "⚇", "lezen": "▤", "muziek": "♪", "dutje": "◔", "taak": "▣", "reis": "⇄", "boodschappen": "⊡", "huishouden": "⌗", "admin": "▦", "afspraak": "⊙", "bellen": "☏"};
 const IC=e=>document.documentElement.dataset.skin==='terminal'?(e.spec?'⌬':(LABIC[e.type]||'✱')):e.emoji;
 
 const EMOJIS=['☀️','🌙','🌆','🏥','📟','🩺','🧤','🛏️','🗣️','📚','🎓','💉','🚑','🧪','🫀','🧠','🏋️','🏃','📖','🎮','🎬','🚿','🍳','☕','😴','🌴','🎂','✈️','❤️','📌'];
@@ -1211,7 +1253,7 @@ setInterval(()=>{const t=Date.now();document.querySelectorAll('.dring[data-s]').
 const dayList=k=>on(k).filter(e=>e.time&&!e.virtual&&!e.yearly);
 function dayProg(k){const l=dayList(k);return{n:l.length,d:l.filter(e=>e.done).length}}
 const ACC_L=['workout','douchen','koken','eten','hardlopen','wandelen','meditatie'],ACC_O=['gamen','film','sociaal','lezen','muziek'];
-function accentOf(e){if(!e||e.virtual||e.type==='slaap')return'#8a8a8a';const t=T[e.type];if(t&&t.g==='w')return'#4fd8ff';if(e.spec||['studie','gnk','kennis','nascholing','casus'].includes(e.type))return'#6dff8c';if(ACC_L.includes(e.type))return'#ffb020';if(ACC_O.includes(e.type))return'#b48cff';return'#9a9a9a'}
+function accentOf(e){if(!e||e.virtual||e.type==='slaap')return'#8a8a8a';const t=T[e.type];if(e.type==='toets'||e.type==='kpb')return'#ffb020';if(t&&t.g==='w')return'#4fd8ff';if(e.spec||['studie','gnk','kennis','nascholing','casus','zelfstudie'].includes(e.type))return'#6dff8c';if(ACC_L.includes(e.type))return'#ffb020';if(ACC_O.includes(e.type))return'#b48cff';return'#9a9a9a'}
 const tracked=e=>(e.log||[]).reduce((t,x)=>t+(x.e-x.s),0)+(e.run?Date.now()-e.run:0);
 const fmtDur=ms=>{const m=Math.round(ms/6e4);if(m<1)return'<1 min';const h=Math.floor(m/60);return h?`${h} u ${pad(m%60)} min`:`${m} min`};
 const clock=ms=>{const s=Math.floor(ms/1e3);return`${Math.floor(s/3600)}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`};
@@ -1456,6 +1498,7 @@ async function init(){
       all.filter(e=>e&&e.id&&e.date&&gone.has(e.id)).forEach(e=>{try{store.doc(e.id).delete()}catch(x){}});
       const ids=new Set(remote.map(e=>e.id)),extra=events.filter(e=>!ids.has(e.id)&&!gone.has(e.id));
       {const tb2=all.find(v=>v._doc==='_tasks'||(Array.isArray(v.tasks)&&!v.date));if(tb2&&Array.isArray(tb2.tasks)){const ids=new Set(tasks.map(n=>n.id));tb2.tasks.forEach(n=>{if(!ids.has(n.id)&&!gone.has(n.id))tasks.push(n)});tasks=tasks.filter(n=>!gone.has(n.id))}}
+      {const rb=all.find(v=>v._doc==='_rots'||(Array.isArray(v.rots)&&!v.date));if(rb&&Array.isArray(rb.rots)){const ids=new Set(rots.map(r=>r.id));rb.rots.forEach(r=>{if(!ids.has(r.id))rots.push(r)});localStorage.setItem('dk-rots',JSON.stringify(rots));drawRots()}else if(rots.length)saveRots()}
       events=remote.concat(extra);extra.filter(e=>e.src!=='g').forEach(e=>persist(e));local.save();saveGone();saveNotes();drawNotes();saveTasks();drawTasks();
       $('status').textContent='Opgeslagen in je account, op al je apparaten.';render();if(!$('welcome').classList.contains('gone'))fillWelcome();
     }}
@@ -1472,8 +1515,8 @@ let toastAltFn=null;function toast(msg,undo,alt){try{window.labLog&&window.labLo
 
 // Formulier
 function drawPickers(){
-  const tb=g=>TYPES.filter(t=>g==='r'?t.r:t.g===g&&!t.r).map(t=>`<button type="button" class="${t.id===fType?'on':''}" data-t="${t.id}" style="--c:${t.color}" aria-pressed="${t.id===fType}">${IC({type:t.id})} ${t.label}</button>`).join('');
-  $('typesWork').innerHTML=tb('w');$('typesMe').innerHTML=tb('m');$('typesReg').innerHTML=tb('r');$('typesSpec').innerHTML=SPECS.map(x=>`<button type="button" class="${x.id===fSpec?'on':''}" data-s="${x.id}" style="--c:${T.studie.color}" aria-pressed="${x.id===fSpec}">${x.emoji} ${x.label}</button>`).join('');$('fTitleL').textContent=fSpec?`Omschrijving · ${SP[fSpec].emoji} ${SP[fSpec].label}`:'Omschrijving';
+  const tb=g=>TYPES.filter(t=>g==='r'?t.r:g==='c'?t.co:t.g===g&&!t.r&&!t.co).map(t=>`<button type="button" class="${t.id===fType?'on':''}" data-t="${t.id}" style="--c:${t.color}" aria-pressed="${t.id===fType}">${IC({type:t.id})} ${t.label}</button>`).join('');
+  $('typesCo').innerHTML=tb('c');$('typesWork').innerHTML=tb('w');$('typesMe').innerHTML=tb('m');$('typesReg').innerHTML=tb('r');$('typesSpec').innerHTML=SPECS.map(x=>`<button type="button" class="${x.id===fSpec?'on':''}" data-s="${x.id}" style="--c:${T.studie.color}" aria-pressed="${x.id===fSpec}">${x.emoji} ${x.label}</button>`).join('');$('fTitleL').textContent=fSpec?`Omschrijving · ${SP[fSpec].emoji} ${SP[fSpec].label}`:'Omschrijving';
   $('emojis').innerHTML=EMOJIS.map(e=>`<button type="button" class="${e===pickEmoji?'on':''}" data-e="${e}" aria-label="Emoji ${e}">${e}</button>`).join('');
   $('pointsRow').hidden=!(fType&&T[fType].points)&&!$('fPoints').value;
   $('stampMsg').textContent=fType?`Klik op dagen om "${T[fType].label}" toe te voegen. Kies rechts een ander soort.`:'Kies rechts eerst een soort, klik daarna op dagen om die toe te voegen.';
@@ -2212,7 +2255,7 @@ $('addBtn').addEventListener('click',goAdd);$('fab').addEventListener('click',go
 
 
 // ===== Focusmodus + pomodoro =====
-const LEARN=['studie','gnk','kennis','nascholing','casus'];
+const LEARN=['studie','gnk','kennis','nascholing','casus','zelfstudie'];
 const isLearn=e=>LEARN.includes(e.type)||!!e.spec;
 let lastPhase='';
 function openFocus(){const r=running();if(!r)return;$('focus').hidden=false;lastPhase='';updFocus(r)}
@@ -2526,7 +2569,23 @@ function setHello(){const h=new Date().getHours(),lab=false,dr=document.document
 setHello();setInterval(setHello,60000);
 function setLook(v){document.documentElement.dataset.look=v;ls.set('-look',v);setHello();updDash();
   const lf=$('lights');if(lf&&v==='serieus')lf.classList.remove('on');document.body.classList.remove('stare');document.querySelectorAll('.shadowfig').forEach(x=>x.remove())}
-function updDash(){try{
+// coschappen
+var rots=(()=>{try{return JSON.parse(localStorage.getItem('dk-rots')||'[]')}catch(e){return[]}})();
+function saveRots(){localStorage.setItem('dk-rots',JSON.stringify(rots));if(store)try{store.doc('_rots').set({rots})}catch(e){}}
+function drawRots(){const l=$('rotList');if(!l)return;l.innerHTML=rots.slice().sort((a,b)=>a.from.localeCompare(b.from)).map(r=>`<li><span><b>${esc(r.name)}</b><br>${short(r.from)} – ${short(r.to)}</span><button type="button" data-rdel="${r.id}" aria-label="Verwijderen">×</button></li>`).join('')||'<li><span style="color:var(--soft)">Nog geen coschappen</span></li>'}
+$('rotAdd').addEventListener('click',()=>{const n=$('rotName').value.trim(),a=$('rotFrom').value,b=$('rotTo').value;if(!n||!a||!b||b<a){toast('Vul een naam, begin en einde in');return}rots.push({id:'r'+Date.now().toString(36),name:n,from:a,to:b});saveRots();drawRots();updDash();$('rotName').value='';toast('Coschap toegevoegd')});
+$('rotList').addEventListener('click',ev=>{const b=ev.target.closest('[data-rdel]');if(!b)return;rots=rots.filter(r=>r.id!==b.dataset.rdel);saveRots();drawRots();updDash()});
+drawRots();
+function coschapHTML(){const k=todayK,out=[];
+  const r=rots.find(r=>r.from<=k&&r.to>=k)||null,nx=rots.filter(r=>r.from>k).sort((a,b)=>a.from.localeCompare(b.from))[0];
+  const wk0=(()=>{const d=parse(k);const dd=(d.getDay()+6)%7;return addDays(k,-dd)})(),hrs=[0,1,2,3,4,5,6].map(i=>dayList(addDays(wk0,i))).flat().filter(e=>T[e.type]&&T[e.type].co&&e.work).reduce((t,e)=>{const x=span(e);return t+(x?(x.e-x.s)/36e5:0)},0);
+  if(r){const tot=(parse(r.to)-parse(r.from))/864e5+1,done=(parse(k)-parse(r.from))/864e5+1,w=Math.ceil(done/7),W=Math.ceil(tot/7);
+    out.push(`<div class="cosch"><div class="ch"><b>✚ ${esc(r.name)}</b><span>week ${w} van ${W}</span></div><div class="vbar2"><i style="width:${Math.round(done/tot*100)}%"></i></div><small>Nog ${Math.round(tot-done)} dagen · deze week ${String(Math.round(hrs*2)/2).replace('.',',')} uur coschap gepland</small></div>`)}
+  else if(nx){const d=Math.round((parse(nx.from)-parse(k))/864e5);out.push(`<div class="cosch"><div class="ch"><b>✚ Volgende: ${esc(nx.name)}</b><span>over ${d} ${d===1?'dag':'dagen'}</span></div><small>Begint ${short(nx.from)}</small></div>`)}
+  const t=events.filter(e=>(e.type==='toets'||e.type==='kpb')&&!e.done&&e.date>=k).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
+  if(t){const d=Math.round((parse(t.date)-parse(k))/864e5);out.push(`<div class="toets"><b>${d===0?'nu':d}</b><span>${esc(t.title)}<small>${d===0?'vandaag':d===1?'morgen':'over '+d+' dagen'} · ${short(t.date)}${t.time?' '+t.time:''}</small></span></div>`)}
+  return out.join('')}
+function updDash(){try{$('dCo').innerHTML=coschapHTML();
   const k=todayK,list=on(k).filter(e=>e.time&&!e.virtual),done=list.filter(e=>e.done).length;
   $('dDate').textContent=new Date().toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'});
   {const L=list.filter(e=>LEARN.includes(e.type)||e.spec),lm=L.reduce((t,e)=>{const x=span(e);return t+(x?(x.e-x.s)/6e4:0)},0),ld=L.filter(e=>e.done).reduce((t,e)=>{const x=span(e);return t+(x?(x.e-x.s)/6e4:0)},0);
