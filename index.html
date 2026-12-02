@@ -1065,6 +1065,8 @@ body[data-page=taken] #taskPanel .tabs2,body[data-page=taken] #paneT{display:non
 .pushbox{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:0 0 14px;background:var(--cell)}.pushbox p{margin:4px 0 10px;font-size:13px;color:var(--soft)}.pushbox .row{display:flex;flex-wrap:wrap;gap:8px}
 .pushask{border-color:#4fd8ff;background:color-mix(in srgb,#4fd8ff 6%,transparent)}
 @media(max-width:600px){.tdplan{margin-left:0}}
+
+.dayrow-below{margin-top:16px}
 </style>
 </head>
 <body>
@@ -1602,11 +1604,11 @@ function renderWeek(){
     return`<div class="col${days[i]===todayK?' today':''}" data-k="${days[i]}" style="height:${24*hp}px;--hp:${hp}px">${gapsHTML(days[i],hp)}${blocks}${nowL}</div>`;
   }).join('');
   const cols=`grid-template-columns:44px repeat(${N},minmax(0,1fr))`;
-  const dayRow=N===1?(()=>{const l=on(sel).filter(match),od=sel===key(new Date())?overdueHTML():'';const pg=dayProg(sel);return(od?`<div class="agenda odwrap">${od}</div>`:'')+`<p class="seclbl">${pg.n?`<span class="sring">${ringSVG(pg.d/pg.n,'#6dff8c',18,3)}</span>${pg.d}/${pg.n} afgerond · `:''}Op een rij · ${l.filter(e=>!e.virtual).length} ${l.filter(e=>!e.virtual).length===1?'activiteit':'activiteiten'}</p><ul class="list dayrow">${(()=>{const dn=l.filter(e=>e.done&&!e.virtual),rest=l.filter(e=>!(e.done&&!e.virtual));return (dn.length?`<li class="donefold${foldDone?'':' open'}"><button type="button" class="dfbtn" data-fold="done">✓ ${dn.length} afgerond <span>${foldDone?'▸':'▾'}</span></button></li>`+(foldDone?'':dn.map(e=>evItem(e,sel)).join('')):'')+rest.map(e=>evItem(e,sel)).join('')})()||'<li class="empty">Niets gepland vandaag.</li>'}</ul><p class="seclbl">Per uur</p>`})():'';
-  $('vWeek').innerHTML=dayRow+`<div class="wk" data-n="${N}" style="${cols}">${N===1?'':head.replace(/^<div><\/div>/,'<div></div>').split('<div class="allday"></div>')[0]}<div class="allday"></div>${allday.map(a=>`<div class="allday">${a.map(chip).join('')||(N===1?'<span class="hol">Geen hele-dag-items</span>':'')}</div>`).join('')}</div><div class="wk-scroll" id="wkScroll"><div class="wk-body" data-n="${N}" style="${cols}">${body}</div></div>`;
+  const dayRow=N===1?(()=>{const l=on(sel).filter(match),od=sel===key(new Date())?overdueHTML():'';const pg=dayProg(sel);return(od?`<div class="agenda odwrap">${od}</div>`:'')+`<p class="seclbl">${pg.n?`<span class="sring">${ringSVG(pg.d/pg.n,'#6dff8c',18,3)}</span>${pg.d}/${pg.n} afgerond · `:''}Op een rij · ${l.filter(e=>!e.virtual).length} ${l.filter(e=>!e.virtual).length===1?'activiteit':'activiteiten'}</p><ul class="list dayrow">${(()=>{const dn=l.filter(e=>e.done&&!e.virtual),rest=l.filter(e=>!(e.done&&!e.virtual));return (dn.length?`<li class="donefold${foldDone?'':' open'}"><button type="button" class="dfbtn" data-fold="done">✓ ${dn.length} afgerond <span>${foldDone?'▸':'▾'}</span></button></li>`+(foldDone?'':dn.map(e=>evItem(e,sel)).join('')):'')+rest.map(e=>evItem(e,sel)).join('')})()||'<li class="empty">Niets gepland vandaag.</li>'}</ul>`})():'';
+  $('vWeek').innerHTML=`<div class="wk" data-n="${N}" style="${cols}">${N===1?'':head.replace(/^<div><\/div>/,'<div></div>').split('<div class="allday"></div>')[0]}<div class="allday"></div>${allday.map(a=>`<div class="allday">${a.map(chip).join('')||(N===1?'<span class="hol">Geen hele-dag-items</span>':'')}</div>`).join('')}</div><div class="wk-scroll" id="wkScroll"><div class="wk-body" data-n="${N}" style="${cols}">${body}</div></div>`+(dayRow?`<div class="dayrow-below">${dayRow}</div>`:'');
   const wkKey=N+'|'+ws;
   if(wkKey===renderWeek.k&&renderWeek.top!=null)$('wkScroll').scrollTop=renderWeek.top;
-  else $('wkScroll').scrollTop=(days.includes(key(new Date()))?Math.max(0,Math.min(16,new Date().getHours()-2)):6.5)*hp;
+  else{let st=7*60;segs.forEach(l=>l.forEach(x=>{if(x.e&&!x.e.virtual&&x.e.type!=='slaap'&&x.s<st)st=x.s}));$('wkScroll').scrollTop=Math.max(0,Math.floor(st/60)*hp-(st<7*60?4:0))}
   $('wkScroll').querySelectorAll('.blk').forEach(b=>b.addEventListener('touchmove',tmBlock,{passive:false}));
   renderWeek.k=wkKey;renderWeek.top=$('wkScroll').scrollTop;
   $('wkScroll').addEventListener('scroll',ev=>{renderWeek.top=ev.currentTarget.scrollTop},{passive:true});
@@ -2784,11 +2786,11 @@ let wT=0;
 function closeWelcome(go){clearTimeout(wT);const w=$('welcome');if(w.classList.contains('gone'))return;w.classList.add('gone');if(go!==false)goNow();showFact()}
 function goNow(){
   const d=new Date(),{cur,nxt}=nowNext(),target=(cur||nxt)?.ev;
-  sel=key(d);const sd=parse(sel);view=new Date(sd.getFullYear(),sd.getMonth(),1);render();
+  sel=key(d);const sd=parse(sel);view=new Date(sd.getFullYear(),sd.getMonth(),1);try{renderWeek.k=null}catch(e){}render();
   requestAnimationFrame(()=>{
     let el=target&&(document.querySelector(`#vLijst .ev[data-id="${target.id}"]`)||null);
     if(mode==='maand')el=document.querySelector(`.cell[data-k="${sel}"]`);
-    if(mode==='week'||mode==='dag'){const sc=$('wkScroll');if(sc)sc.scrollTo({top:Math.max(0,((cur?cur.s:nxt?nxt.s:d).getHours()-1)*(sc.scrollHeight/24)),behavior:'smooth'});el=document.querySelector(`.blk[data-id="${target?.id}"]`)}
+    if(mode==='week'||mode==='dag'){const b=document.querySelector(`.blk[data-id="${target?.id}"]`);if(b){b.classList.remove('hl');void b.offsetWidth;b.classList.add('hl')}el=null}
     if(!el&&mode==='lijst')el=document.querySelector('#vLijst .d.today');
     if(el){el.scrollIntoView({behavior:'smooth',block:'center'});const f=el.closest('.ev,.cell,.blk')||el,fc=f.classList.contains('blk')?'hl':'focus';f.classList.remove(fc);void f.offsetWidth;f.classList.add(fc)}
     const p=target&&document.querySelector(`#dayList .ev[data-id="${target.id}"]`);if(p){p.classList.remove('focus');void p.offsetWidth;p.classList.add('focus')}
