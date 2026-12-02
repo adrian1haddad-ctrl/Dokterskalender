@@ -903,6 +903,59 @@ body.ready .chip,body.ready .ev:not(.focus),body.ready .blk:not(.hl),body.ready 
 .rotlist li{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:6px 8px;font-size:13px}
 .rotlist li span{flex:1}.rotlist li button{background:none;border:0;color:var(--soft);font-size:16px;cursor:pointer}
 .rotform{display:grid;grid-template-columns:1fr 1fr;gap:6px}.rotform input:first-child{grid-column:1/-1}.rotform button{grid-column:1/-1}
+/* menu en pagina's */
+.top{display:flex;align-items:flex-start;gap:12px}
+.menubtn{flex:none;width:44px;height:44px;margin-top:2px;border:1px solid var(--line);border-radius:10px;background:var(--cell);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer;padding:0}
+.menubtn span{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink)}
+.navbg{position:fixed;inset:0;z-index:48;background:rgba(0,0,0,.45);animation:fade .2s}
+.navbg[hidden]{display:none}
+.nav{position:fixed;top:0;bottom:0;left:0;z-index:49;width:min(300px,84vw);background:#252930;border-right:1px solid var(--line);padding:14px 10px 24px;overflow-y:auto;transform:translateX(-102%);transition:transform .25s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.nav.open{transform:none;visibility:visible}
+.navhd{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 10px}
+.navx{border:0;background:none;color:var(--soft);font-size:26px;cursor:pointer;line-height:1}
+.navl{margin:14px 8px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.nav button[data-go]{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;padding:11px 10px;border-radius:10px;cursor:pointer}
+.nav button[data-go] span{width:20px;text-align:center;color:var(--soft)}
+.nav button[data-go]:hover{background:var(--cell)}
+.nav button[data-go].on{background:var(--cell);box-shadow:inset 3px 0 0 #6dff8c}
+.nav button[data-go].on span{color:#6dff8c}
+.toolbar .seg{display:none!important}
+body[data-page=agenda] main{grid-template-columns:minmax(0,1fr)!important}
+body[data-page=agenda] aside{display:none!important}
+body:not([data-page=agenda]) .board,body:not([data-page=agenda]) #prev,body:not([data-page=agenda]) #next,body:not([data-page=agenda]) #today{display:none!important}
+body:not([data-page=agenda]) main{grid-template-columns:minmax(0,760px)!important;justify-content:center}
+body:not([data-page=agenda]) aside>*{display:none!important}
+body[data-page=vandaag] #dash,body[data-page=coschappen] #coPage,body[data-page=tentamens] #exPage,body[data-page=taken] #taskPanel,body[data-page=instellingen] #foldWerk,body[data-page=gegevens] #foldUp{display:block!important}
+.page .phd h3{margin:0 0 12px}
+.addbox{margin-top:10px;border:1px dashed var(--line);border-radius:var(--r);padding:10px 12px}
+.addbox summary{cursor:pointer;color:var(--ink);font-weight:700;list-style:none}.addbox summary::-webkit-details-marker{display:none}
+.addbox .rotform{margin-top:10px}
+.rotform label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--soft)}
+.cocard{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:12px;background:var(--cell)}
+.cocard.now{border-color:#4fd8ff}
+.cocard .ch{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.cocard .ch b{font-size:16px}.cocard .ch small{display:block;color:var(--soft);font-size:12px;margin-top:2px}
+.cocard .ch .tag{font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid var(--line);color:var(--soft);white-space:nowrap}
+.cocard.now .ch .tag{border-color:#4fd8ff;color:#4fd8ff}
+.cocard .vbar2{height:8px;border-radius:5px;background:#3b414b;margin:10px 0 4px;overflow:hidden}.cocard .vbar2 i{display:block;height:100%;background:#4fd8ff}
+.epahd{display:flex;align-items:center;gap:10px;margin:12px 0 6px}.epahd .ring{flex:none}.epahd b{font-size:14px}.epahd small{display:block;color:var(--soft);font-size:12px}
+.epas{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.epas li{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.epas li:last-child{border-bottom:0}
+.epas input[type=checkbox]{width:20px;height:20px;accent-color:#6dff8c}
+.epas li.done span{text-decoration:line-through;color:var(--soft)}
+.epas .due{font-size:12px;color:var(--soft);white-space:nowrap}.epas .due.late{color:#ffb020}.epas .due.soon{color:#ffb020}
+.epas button{border:0;background:none;color:var(--soft);font-size:16px;cursor:pointer}
+.epaadd{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:8px}.epaadd [data-epain]{grid-column:1/-1}
+.coacts{display:flex;justify-content:flex-end;margin-top:8px}.coacts button{border:0;background:none;color:var(--soft);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline}
+.exitem{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:10px;background:var(--cell)}
+.exitem .cd{text-align:center;line-height:1}.exitem .cd b{display:block;font-size:30px;color:#ffb020}.exitem .cd small{font-size:11px;color:var(--soft)}
+.exitem.far .cd b{color:var(--ink)}
+.exitem .nm b{display:block;font-size:15px}.exitem .nm small{color:var(--soft);font-size:12px}
+.exitem button{border:0;background:none;color:var(--soft);font-size:18px;cursor:pointer}
+.exempty,.coempty{color:var(--soft);font-size:14px;margin:4px 0 8px}
+.expast{margin-top:8px;color:var(--soft);font-size:13px}
+@media(max-width:700px){.menubtn{width:42px;height:42px}}
 </style>
 </head>
 <body>
@@ -915,8 +968,27 @@ body.ready .chip,body.ready .ev:not(.focus),body.ready .blk:not(.hl),body.ready 
 <div class="side" id="side" aria-hidden="true"><img class="sbody" id="sbody" alt=""><img class="sface" id="sface" alt=""></div>
 <div class="lights" id="lights" aria-hidden="true"></div>
 <div class="lurk" id="lurk" aria-hidden="true"></div>
+<div class="navbg" id="navbg" hidden></div>
+<nav class="nav" id="nav" aria-label="Menu" aria-hidden="true">
+  <div class="navhd"><b>Dokterskalender</b><button type="button" class="navx" id="navX" aria-label="Menu sluiten">×</button></div>
+  <p class="navl">Agenda</p>
+  <button type="button" data-go="agenda" data-m="dag"><span>☀︎</span>Dag</button>
+  <button type="button" data-go="agenda" data-m="week"><span>▥</span>Week</button>
+  <button type="button" data-go="agenda" data-m="maand"><span>▦</span>Maand</button>
+  <button type="button" data-go="agenda" data-m="lijst"><span>☰</span>Lijst</button>
+  <p class="navl">Studie</p>
+  <button type="button" data-go="coschappen"><span>✚</span>Coschappen en EPA's</button>
+  <button type="button" data-go="tentamens"><span>⚑</span>Tentamens</button>
+  <p class="navl">Overzicht</p>
+  <button type="button" data-go="vandaag"><span>◔</span>Vandaag</button>
+  <button type="button" data-go="taken"><span>▣</span>Taken en notities</button>
+  <p class="navl">App</p>
+  <button type="button" data-go="instellingen"><span>⚙︎</span>Instellingen</button>
+  <button type="button" data-go="gegevens"><span>⇅</span>Gegevens en synchroniseren</button>
+</nav>
 <div class="wrap">
   <div class="top">
+    <button class="menubtn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
     <div class="ttl"><h1 id="title">November 2026<small id="subtitle"></small></h1><p class="hello" id="hello"></p></div>
     <div class="right">
     </div>
@@ -988,6 +1060,20 @@ body.ready .chip,body.ready .ev:not(.focus),body.ready .blk:not(.hl),body.ready 
           <button class="btn" id="dossBtn" type="button">Dossiers <span id="dossCount">1/5</span></button>
         </div>
       </div>
+      <div class="panel page" id="coPage">
+        <div class="phd"><h3>Coschappen en EPA's</h3></div>
+        <div id="coList"></div>
+        <details class="addbox"><summary>+ Coschap toevoegen</summary>
+          <div class="rotform"><input class="in" id="rotName" placeholder="Afdeling, bijv. Interne geneeskunde"><input class="in" id="rotPlace" placeholder="Ziekenhuis (optioneel)"><label>Van<input class="in" type="date" id="rotFrom"></label><label>Tot<input class="in" type="date" id="rotTo"></label><button class="btn primary" id="rotAdd" type="button">Toevoegen</button></div>
+        </details>
+      </div>
+      <div class="panel page" id="exPage">
+        <div class="phd"><h3>Tentamens</h3></div>
+        <div id="exList"></div>
+        <details class="addbox"><summary>+ Tentamen toevoegen</summary>
+          <div class="rotform"><input class="in" id="exName" placeholder="Bijv. Eindtoets interne geneeskunde"><label>Datum<input class="in" type="date" id="exDate"></label><label>Tijd<input class="in" type="time" id="exTime"></label><button class="btn primary" id="exAdd" type="button">Toevoegen</button></div>
+        </details>
+      </div>
       <div class="panel" id="taskPanel">
         <div class="tabs2" role="tablist"><button type="button" role="tab" class="on" data-tab="t" aria-selected="true"><span id="tasksTitle">Taken</span></button><button type="button" role="tab" data-tab="n" aria-selected="false"><span id="notesTitle">Notities</span></button></div>
         <div id="paneT">
@@ -1018,11 +1104,6 @@ body.ready .chip,body.ready .ev:not(.focus),body.ready .blk:not(.hl),body.ready 
         <input type="checkbox" id="cWork" hidden>
         <input type="checkbox" id="cFocus" hidden>
         <label class="check"><input type="checkbox" id="cShift"> Persoonlijke activiteiten opschuiven bij uitlopen</label>
-        <div class="split"></div>
-        <h3>Coschappen</h3>
-        <p class="note" style="margin-bottom:6px">Zet je coschappen erin. Bovenaan zie je dan in welke week je zit en hoeveel er nog over is.</p>
-        <ul class="rotlist" id="rotList"></ul>
-        <div class="rotform"><input class="in" id="rotName" placeholder="Bijv. Interne geneeskunde, Gelre Apeldoorn"><input class="in" type="date" id="rotFrom" aria-label="Begin"><input class="in" type="date" id="rotTo" aria-label="Einde"><button class="btn" id="rotAdd" type="button">Coschap toevoegen</button></div>
         <button class="btn" id="testAlarm" type="button" hidden>Alarm testen</button>
         
       </div></details>
@@ -1266,7 +1347,7 @@ const SP=Object.fromEntries(SPECS.map(x=>[x.id,x]));let fSpec=null;
 
 const ls={get(k){try{return localStorage.getItem(KEY+k)}catch(e){return null}},set(k,v){try{localStorage.setItem(KEY+k,v)}catch(e){}}};
 showHol=ls.get('-hol')!=='0';$('showHol').checked=showHol;
-mode='dag';skin=ls.get('-skin2')||'minimal';
+mode='dag';document.body.dataset.page='agenda';skin=ls.get('-skin2')||'minimal';
 
 // Feestdagen
 const holCache={};
@@ -2569,12 +2650,55 @@ function setHello(){const h=new Date().getHours(),lab=false,dr=document.document
 setHello();setInterval(setHello,60000);
 function setLook(v){document.documentElement.dataset.look=v;ls.set('-look',v);setHello();updDash();
   const lf=$('lights');if(lf&&v==='serieus')lf.classList.remove('on');document.body.classList.remove('stare');document.querySelectorAll('.shadowfig').forEach(x=>x.remove())}
+// ===== menu en pagina's =====
+var page='agenda';
+const PAGE_T={vandaag:'Vandaag',coschappen:'Coschappen',tentamens:'Tentamens',taken:'Taken en notities',instellingen:'Instellingen',gegevens:'Gegevens'};
+function openNav(o){$('nav').classList.toggle('open',o);$('navbg').hidden=!o;$('nav').setAttribute('aria-hidden',!o);$('menuBtn').setAttribute('aria-expanded',o);if(o)setTimeout(()=>{const b=$('nav').querySelector('.on')||$('nav').querySelector('button[data-go]');b&&b.focus({preventScroll:true})},50)}
+function markNav(){$('nav').querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===page&&(page!=='agenda'||b.dataset.m===mode)))}
+function goPage(p,m){page=p;document.body.dataset.page=p;if(p==='agenda'&&m){mode=m;const d=parse(sel);view=new Date(d.getFullYear(),d.getMonth(),1)}
+  if(p==='instellingen')$('foldWerk').open=true;if(p==='gegevens')$('foldUp').open=true;
+  if(p==='coschappen')drawCo();if(p==='tentamens')drawEx();if(p==='vandaag')updDash();
+  render(1);markNav();scrollTo(0,0)}
+$('menuBtn').addEventListener('click',()=>openNav(true));$('navX').addEventListener('click',()=>openNav(false));$('navbg').addEventListener('click',()=>openNav(false));
+$('nav').addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(!b)return;openNav(false);goPage(b.dataset.go,b.dataset.m)});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('nav').classList.contains('open'))openNav(false)});
+$('q').addEventListener('input',()=>{if(q()&&page!=='gegevens'){page='gegevens';document.body.dataset.page='gegevens';$('foldUp').open=true;markNav()}});
+{const _rt=render;render=function(d){_rt(d);if(page!=='agenda'){$('title').firstChild.nodeValue=PAGE_T[page]||'';$('subtitle').textContent=''}markNav()}}
+
 // coschappen
 var rots=(()=>{try{return JSON.parse(localStorage.getItem('dk-rots')||'[]')}catch(e){return[]}})();
 function saveRots(){localStorage.setItem('dk-rots',JSON.stringify(rots));if(store)try{store.doc('_rots').set({rots})}catch(e){}}
-function drawRots(){const l=$('rotList');if(!l)return;l.innerHTML=rots.slice().sort((a,b)=>a.from.localeCompare(b.from)).map(r=>`<li><span><b>${esc(r.name)}</b><br>${short(r.from)} – ${short(r.to)}</span><button type="button" data-rdel="${r.id}" aria-label="Verwijderen">×</button></li>`).join('')||'<li><span style="color:var(--soft)">Nog geen coschappen</span></li>'}
-$('rotAdd').addEventListener('click',()=>{const n=$('rotName').value.trim(),a=$('rotFrom').value,b=$('rotTo').value;if(!n||!a||!b||b<a){toast('Vul een naam, begin en einde in');return}rots.push({id:'r'+Date.now().toString(36),name:n,from:a,to:b});saveRots();drawRots();updDash();$('rotName').value='';toast('Coschap toegevoegd')});
-$('rotList').addEventListener('click',ev=>{const b=ev.target.closest('[data-rdel]');if(!b)return;rots=rots.filter(r=>r.id!==b.dataset.rdel);saveRots();drawRots();updDash()});
+function daysTo(k){return Math.round((parse(k)-parse(todayK))/864e5)}
+function drawCo(){const el=$('coList');if(!el)return;const k=todayK;
+  const list=rots.slice().sort((a,b)=>a.from.localeCompare(b.from));
+  el.innerHTML=list.length?list.map(r=>{const now=r.from<=k&&r.to>=k,past=r.to<k,tot=(parse(r.to)-parse(r.from))/864e5+1,done=Math.max(0,Math.min(tot,(parse(k)-parse(r.from))/864e5+1)),w=Math.max(1,Math.ceil(done/7)),W=Math.ceil(tot/7);
+    const ep=(r.epas||[]).slice().sort((a,b)=>(a.done-b.done)||(a.due||'9').localeCompare(b.due||'9')),nd=ep.filter(x=>x.done).length;
+    const tag=now?`week ${w} van ${W}`:past?'afgerond':`over ${daysTo(r.from)} d`;
+    return`<div class="cocard${now?' now':''}" data-rid="${r.id}"><div class="ch"><div><b>${esc(r.name)}</b><small>${r.place?esc(r.place)+' · ':''}${short(r.from)} – ${short(r.to)}</small></div><span class="tag">${tag}</span></div>
+      ${now?`<div class="vbar2"><i style="width:${Math.round(done/tot*100)}%"></i></div><small style="color:var(--soft);font-size:12px">Nog ${Math.round(tot-done)} dagen</small>`:''}
+      <div class="epahd">${ringSVG(ep.length?nd/ep.length:0,'#6dff8c',40,4,`<text x="20" y="24" text-anchor="middle" font-size="11" fill="currentColor">${nd}/${ep.length}</text>`)}<div><b>EPA's</b><small>${ep.length?(nd===ep.length?'Alles afgerond':`${ep.length-nd} nog af te ronden`):'Nog geen EPA\'s toegevoegd'}</small></div></div>
+      <ul class="epas">${ep.map(x=>{const d=x.due?daysTo(x.due):null,cls=x.done?'':d!==null&&d<0?' late':d!==null&&d<=7?' soon':'';return`<li class="${x.done?'done':''}"><input type="checkbox" data-epa="${x.id}" ${x.done?'checked':''} aria-label="Afgerond"><span>${esc(x.name)}</span><span class="due${cls}">${x.due?(x.done?short(x.due):d<0?`${-d} d te laat`:d===0?'vandaag':`vóór ${short(x.due)} · ${d} d`):''}</span><button type="button" data-epadel="${x.id}" aria-label="Verwijderen">×</button></li>`}).join('')}</ul>
+      <div class="epaadd"><input class="in" placeholder="Nieuwe EPA, bijv. EPA 2 Anamnese" data-epain><input class="in" type="date" data-epadue aria-label="Uiterlijk"><button class="btn" type="button" data-epaadd>+</button></div>
+      <div class="coacts"><button type="button" data-rdel="${r.id}">Coschap verwijderen</button></div></div>`}).join(''):'<p class="coempty">Nog geen coschappen. Voeg je eerste coschap hieronder toe.</p>';
+}
+$('coList').addEventListener('click',ev=>{const card=ev.target.closest('[data-rid]');if(!card)return;const r=rots.find(x=>x.id===card.dataset.rid);if(!r)return;
+  if(ev.target.closest('[data-rdel]')){if(!confirmDel(r.name))return;rots=rots.filter(x=>x!==r);saveRots();drawCo();updDash();return}
+  const del=ev.target.closest('[data-epadel]');if(del){r.epas=(r.epas||[]).filter(x=>x.id!==del.dataset.epadel);saveRots();drawCo();updDash();return}
+  if(ev.target.closest('[data-epaadd]')){const n=card.querySelector('[data-epain]').value.trim(),d=card.querySelector('[data-epadue]').value;if(!n){toast('Typ eerst de naam van de EPA');return}(r.epas=r.epas||[]).push({id:'p'+Date.now().toString(36),name:n,due:d,done:false});saveRots();drawCo();updDash();toast('EPA toegevoegd')}});
+$('coList').addEventListener('change',ev=>{const c=ev.target.closest('[data-epa]');if(!c)return;const r=rots.find(x=>x.id===c.closest('[data-rid]').dataset.rid),x=r&&(r.epas||[]).find(y=>y.id===c.dataset.epa);if(!x)return;x.done=c.checked;saveRots();drawCo();updDash();if(x.done)toast('EPA afgerond ✓')});
+$('coList').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('[data-epain]')){ev.preventDefault();ev.target.closest('[data-rid]').querySelector('[data-epaadd]').click()}});
+function confirmDel(n){return window.confirm?confirm(`${n} en de EPA's verwijderen?`):true}
+// tentamens
+function exams(){return events.filter(e=>e.type==='toets').sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))}
+function drawEx(){const el=$('exList');if(!el)return;const k=todayK,up=exams().filter(e=>e.date>=k),past=exams().filter(e=>e.date<k);
+  el.innerHTML=(up.length?up.map(e=>{const d=daysTo(e.date);return`<div class="exitem${d>14?' far':''}" data-eid="${e.id}"><div class="cd"><b>${d===0?'!':d}</b><small>${d===0?'vandaag':d===1?'dag':'dagen'}</small></div><div class="nm"><b>${esc(e.title)}</b><small>${relDay(e.date)} · ${short(e.date)}${e.time?' · '+e.time:''}</small></div><button type="button" data-exdel="${e.id}" aria-label="Verwijderen">×</button></div>`}).join(''):'<p class="exempty">Geen tentamens gepland.</p>')+(past.length?`<p class="expast">Geweest: ${past.slice(-5).map(e=>esc(e.title)).join(', ')}</p>`:'')}
+$('exAdd').addEventListener('click',()=>{const n=$('exName').value.trim(),d=$('exDate').value,t=$('exTime').value;if(!n||!d){toast('Vul een naam en datum in');return}
+  const T0=T.toets,e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),done:false,added:Date.now(),type:'toets',spec:null,title:n,date:d,time:t||'',end:t?addMin(t,180):'',emoji:T0.emoji,color:T0.color,work:false,yearly:false,points:0,noCheck:true};
+  events.push(e);persist(e);$('exName').value='';$('exTime').value='';drawEx();render();toast('Tentamen toegevoegd')});
+$('exList').addEventListener('click',ev=>{const b=ev.target.closest('[data-exdel]');if(!b)return;const e=events.find(x=>x.id===b.dataset.exdel);if(!e)return;gone.add(e.id);saveGone();events=events.filter(x=>x!==e);persist(e,true);drawEx();render();toast('Tentamen verwijderd')});
+function drawRots(){drawCo();const l=$('rotList');if(!l)return;l.innerHTML=rots.slice().sort((a,b)=>a.from.localeCompare(b.from)).map(r=>`<li><span><b>${esc(r.name)}</b><br>${short(r.from)} – ${short(r.to)}</span><button type="button" data-rdel="${r.id}" aria-label="Verwijderen">×</button></li>`).join('')||'<li><span style="color:var(--soft)">Nog geen coschappen</span></li>'}
+$('rotAdd').addEventListener('click',()=>{const n=$('rotName').value.trim(),a=$('rotFrom').value,b=$('rotTo').value;if(!n||!a||!b||b<a){toast('Vul een afdeling, begin en einde in');return}rots.push({id:'r'+Date.now().toString(36),name:n,place:$('rotPlace').value.trim(),from:a,to:b,epas:[]});$('rotPlace').value='';saveRots();drawRots();updDash();$('rotName').value='';toast('Coschap toegevoegd')});
+if($('rotList'))$('rotList').addEventListener('click',ev=>{const b=ev.target.closest('[data-rdel]');if(!b)return;rots=rots.filter(r=>r.id!==b.dataset.rdel);saveRots();drawRots();updDash()});
 drawRots();
 function coschapHTML(){const k=todayK,out=[];
   const r=rots.find(r=>r.from<=k&&r.to>=k)||null,nx=rots.filter(r=>r.from>k).sort((a,b)=>a.from.localeCompare(b.from))[0];
@@ -2582,6 +2706,8 @@ function coschapHTML(){const k=todayK,out=[];
   if(r){const tot=(parse(r.to)-parse(r.from))/864e5+1,done=(parse(k)-parse(r.from))/864e5+1,w=Math.ceil(done/7),W=Math.ceil(tot/7);
     out.push(`<div class="cosch"><div class="ch"><b>✚ ${esc(r.name)}</b><span>week ${w} van ${W}</span></div><div class="vbar2"><i style="width:${Math.round(done/tot*100)}%"></i></div><small>Nog ${Math.round(tot-done)} dagen · deze week ${String(Math.round(hrs*2)/2).replace('.',',')} uur coschap gepland</small></div>`)}
   else if(nx){const d=Math.round((parse(nx.from)-parse(k))/864e5);out.push(`<div class="cosch"><div class="ch"><b>✚ Volgende: ${esc(nx.name)}</b><span>over ${d} ${d===1?'dag':'dagen'}</span></div><small>Begint ${short(nx.from)}</small></div>`)}
+  {const ep=rots.flatMap(r=>(r.epas||[]).filter(x=>!x.done&&x.due).map(x=>({...x,co:r.name}))).sort((a,b)=>a.due.localeCompare(b.due))[0];
+   if(ep){const d=daysTo(ep.due);out.push(`<div class="toets"><b style="color:${d<0?'#ffb020':'#6dff8c'}">${d<0?'!':d}</b><span>${esc(ep.name)}<small>EPA · ${esc(ep.co)} · ${d<0?-d+' dagen te laat':d===0?'vandaag':'vóór '+short(ep.due)}</small></span></div>`)}}
   const t=events.filter(e=>(e.type==='toets'||e.type==='kpb')&&!e.done&&e.date>=k).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
   if(t){const d=Math.round((parse(t.date)-parse(k))/864e5);out.push(`<div class="toets"><b>${d===0?'nu':d}</b><span>${esc(t.title)}<small>${d===0?'vandaag':d===1?'morgen':'over '+d+' dagen'} · ${short(t.date)}${t.time?' '+t.time:''}</small></span></div>`)}
   return out.join('')}
