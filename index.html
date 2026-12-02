@@ -956,6 +956,8 @@ body[data-page=vandaag] #dash,body[data-page=coschappen] #coPage,body[data-page=
 .exempty,.coempty{color:var(--soft);font-size:14px;margin:4px 0 8px}
 .expast{margin-top:8px;color:var(--soft);font-size:13px}
 @media(max-width:700px){.menubtn{width:42px;height:42px}}
+.gcal{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px}.gcal span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gcal select{max-width:120px}
+#gBox .row .btn{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -1108,6 +1110,13 @@ body[data-page=vandaag] #dash,body[data-page=coschappen] #coPage,body[data-page=
         
       </div></details>
       <details class="panel fold" id="foldUp"><summary><h3 id="upTitle">Gegevens</h3><span class="chev" aria-hidden="true"></span></summary><div class="foldbody">
+        <h3>Google Agenda</h3>
+        <div id="gBox">
+          <p class="note" id="gStatus" style="margin-bottom:8px">Nog niet verbonden.</p>
+          <div id="gCals" hidden></div>
+          <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px"><button class="btn primary" id="gConnect" type="button">Verbinden met Google</button><button class="btn" id="gSync" type="button" hidden>Nu synchroniseren</button><button class="btn" id="gDisc" type="button" hidden>Ontkoppelen</button></div>
+        </div>
+        <div class="split"></div>
         <h3>Synchroniseren</h3>
         <p class="note" id="syncSt" style="margin-bottom:8px">Verbinden…</p>
         <p class="note" style="margin-bottom:6px">Je koppelcode. Vul deze op je andere toestel in om dezelfde agenda te zien. Deel hem met niemand.</p>
@@ -1561,7 +1570,7 @@ setInterval(tick,1000);
 let gone=new Set((()=>{try{return JSON.parse(ls.get('-gone')||'[]')}catch(e){return[]}})());
 function saveGone(){const a=[...gone].slice(-3000);ls.set('-gone',JSON.stringify(a));if(store)try{store.doc('_gone').set({ids:a})}catch(e){}}
 async function persist(e,del){
-  local.save();
+  local.save();if(del){try{gDel(e)}catch(x){}}else{try{gQueue(e)}catch(x){}try{gAuto(e)}catch(x){}}
   if(store){try{const ref=store.doc(e.id);await(del?ref.delete():ref.set(e))}catch(err){$('status').textContent='Opslaan mislukt, probeer het opnieuw.'}}
 }
 
@@ -2650,6 +2659,180 @@ function setHello(){const h=new Date().getHours(),lab=false,dr=document.document
 setHello();setInterval(setHello,60000);
 function setLook(v){document.documentElement.dataset.look=v;ls.set('-look',v);setHello();updDash();
   const lf=$('lights');if(lf&&v==='serieus')lf.classList.remove('on');document.body.classList.remove('stare');document.querySelectorAll('.shadowfig').forEach(x=>x.remove())}
+
+// ===== Google Agenda rechtstreeks (OAuth in de browser) =====
+const GCID_DEFAULT='71404433433-t0c1e02onoq22oj2lk92smjc8at7a8tu.apps.googleusercontent.com';
+const gcid=()=>localStorage.getItem('dk-gcid')||GCID_DEFAULT;
+const GTZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Amsterdam'}catch(e){return'Europe/Amsterdam'}})();
+let gTok=null,gExp=0;
+{try{const sv=JSON.parse(localStorage.getItem('dk-gtok')||'null');if(sv&&sv.x>Date.now()){gTok=sv.t;gExp=sv.x}}catch(e){}}
+function loadGIS(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>rej(Object.assign(new Error('Google is niet bereikbaar'),{code:'server_unavailable'}));document.head.appendChild(s)})}
+let gAuthP=null;
+function gAuth(interactive){if(!gcid())return Promise.reject(Object.assign(new Error('geen client'),{code:'no_client'}));if(gAuthP)return gAuthP;
+  gAuthP=new Promise(async(res,rej)=>{try{await loadGIS()}catch(e){gAuthP=null;return rej(e)}
+    const done=(fn,v)=>{gAuthP=null;fn(v)};
+    const c=google.accounts.oauth2.initTokenClient({client_id:gcid(),scope:'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly',
+      callback:r=>{if(r&&r.error)return done(rej,Object.assign(new Error(r.error),{code:'needs_reauth'}));gTok=r.access_token;gExp=Date.now()+((+r.expires_in||3600)-120)*1000;try{localStorage.setItem('dk-gtok',JSON.stringify({t:gTok,x:gExp}));localStorage.setItem('dk-gon','1')}catch(e){}done(res,gTok)},
+      error_callback:e=>done(rej,Object.assign(new Error((e&&e.type)||'popup'),{code:'needs_reauth'}))});
+    try{c.requestAccessToken({prompt:interactive?'':'none'})}catch(e){done(rej,Object.assign(e,{code:'needs_reauth'}))}});
+  return gAuthP}
+async function gToken(){if(gTok&&Date.now()<gExp)return gTok;try{return await gAuth(false)}catch(e){throw Object.assign(new Error('verlopen'),{code:'needs_reauth'})}}
+async function gApi(method,path,body,retry){const t=await gToken();
+  const r=await fetch('https://www.googleapis.com/calendar/v3'+path,{method,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(r.status===401&&!retry){gTok=null;gExp=0;return gApi(method,path,body,true)}
+  if(r.status===401)throw Object.assign(new Error('verlopen'),{code:'needs_reauth'});
+  if(r.status===403||r.status===400){let m='';try{m=(await r.json()).error.message}catch(e){}throw Object.assign(new Error(m||'geweigerd'),{code:'tool_error'})}
+  if(r.status===404||r.status===410)return{};
+  if(r.status===429||r.status>=500)throw Object.assign(new Error('Google is druk'),{code:'server_unavailable',retryable:true,retryAfterMs:10000});
+  if(!r.ok)throw new Error('Google '+r.status);
+  return r.status===204?{}:r.json()}
+const enc=encodeURIComponent,iso=x=>new Date(x).toISOString();
+const gTime=(v,allDay)=>allDay?{date:String(v).slice(0,10)}:{dateTime:v,timeZone:GTZ};
+const GAPI={callTool:async(srv,name,i)=>{
+  const cal=enc(i.calendarId||'primary');
+  if(name==='list_calendars'){const j=await gApi('GET','/users/me/calendarList?minAccessRole=reader&maxResults=100');return{payload:{calendars:(j.items||[]).map(c=>({id:c.id,summary:c.summaryOverride||c.summary||c.id,primary:!!c.primary,accessRole:c.accessRole}))}}}
+  if(name==='list_events'){const q=new URLSearchParams({timeMin:iso(i.startTime),timeMax:iso(i.endTime),singleEvents:'true',orderBy:'startTime',maxResults:String(i.pageSize||250)});if(i.pageToken)q.set('pageToken',i.pageToken);
+    const j=await gApi('GET',`/calendars/${cal}/events?${q}`);return{payload:{events:j.items||[],nextPageToken:j.nextPageToken}}}
+  if(name==='create_event'){const b={summary:i.summary,description:i.description||'',start:gTime(i.startTime,i.allDay),end:gTime(i.endTime,i.allDay),reminders:{useDefault:false,overrides:[]}};
+    const j=await gApi('POST',`/calendars/${cal}/events?sendUpdates=none`,b);return{payload:{id:j.id}}}
+  if(name==='update_event'){const b={};if(i.startTime)b.start=gTime(i.startTime);if(i.endTime)b.end=gTime(i.endTime);if(i.summary)b.summary=i.summary;if(i.useDefaultReminders===false)b.reminders={useDefault:false,overrides:[]};
+    await gApi('PATCH',`/calendars/${cal}/events/${enc(i.eventId)}?sendUpdates=none`,b);return{payload:{}}}
+  if(name==='delete_event'){await gApi('DELETE',`/calendars/${cal}/events/${enc(i.eventId)}?sendUpdates=none`);return{payload:{}}}
+  throw new Error('onbekend: '+name)}};
+
+const GS='Google Calendar';let gmcp=null,gCals=[],gBusy=false,gTimer=0;
+const gPref=(()=>{try{return JSON.parse(ls.get('-gcal')||'null')}catch(e){return null}})()||{};
+const gSave=()=>ls.set('-gcal',JSON.stringify(gPref));
+const isoLocal=k=>k+'T00:00:00';
+function gStatus(t,btn){$('gStatus').innerHTML=t;$('gSync').textContent=btn||'Nu synchroniseren'}
+function gErr(err){
+  const c=err&&err.code;
+  if(c==='needs_reauth')return gStatus('Je Google-verbinding is verlopen. Tik op <b>Verbinden met Google</b>.','Verbinden met Google');
+  if(c==='no_client')return gStatus('Google-koppeling is nog niet ingesteld.');
+  if(c==='server_unavailable'||c==='rate_limited')return gStatus('Google Agenda is even niet bereikbaar. Je laatst opgehaalde afspraken blijven staan.','Opnieuw proberen');
+  gStatus('Synchroniseren lukte niet'+(err&&err.message?': '+esc(String(err.message).slice(0,120)):'')+'.','Opnieuw proberen');
+}
+const calKind={auto:'Auto',werk:'Werk',studie:'Leersessie',prive:'Privé'};
+function drawCals(){
+  $('gCals').innerHTML=gCals.map(c=>{const p=gPref[c.id]||{};return`<label class="gcal"><input type="checkbox" data-cal="${esc(c.id)}" ${p.on?'checked':''}><span title="${esc(c.summary)}">${esc(c.name)}</span><select data-kind="${esc(c.id)}" aria-label="Soort voor ${esc(c.name)}">${Object.entries(calKind).map(([k,v])=>`<option value="${k}" ${(p.kind||'auto')===k?'selected':''}>${v}</option>`).join('')}</select></label>`}).join('');
+}
+$('gCals').addEventListener('change',ev=>{
+  const id=ev.target.dataset.cal||ev.target.dataset.kind;if(!id)return;gPref[id]=gPref[id]||{};
+  if(ev.target.dataset.cal){gPref[id].on=ev.target.checked;if(!ev.target.checked){events=events.filter(e=>!(e.src==='g'&&e.cal===id&&!(e.log&&e.log.length)&&!e.done));render()}}
+  else gPref[id].kind=ev.target.value;
+  gSave();gSync();
+});
+function gMap(g,cal){
+  if(g.status==='cancelled')return[];
+  const title=String(g.summary||'(geen titel)').slice(0,80),kind=(gPref[cal.id]||{}).kind||'auto';
+  let type=guessType(title);
+  if(kind==='werk'&&T[type].g!=='w')type='dag';else if(kind==='studie'&&type==='prive')type='studie';else if(kind==='prive'&&T[type].g==='w')type='prive';
+  const t=T[type],emoji=cal.todo?'✅':type==='prive'?'📅':t.emoji;
+  const mk=(id,s0,e0,allDay,yearly)=>fix({id,date:key(s0),time:allDay?'':pad(s0.getHours())+':'+pad(s0.getMinutes()),end:allDay?'':pad(e0.getHours())+':'+pad(e0.getMinutes()),
+    title,type,emoji,color:t.color,work:t.work&&!allDay,yearly:!!yearly,done:false,points:0,src:'g',cal:cal.id,gid:g.id,gsig:key(s0)+(allDay?'':hm(s0)+hm(e0))});
+  const allDay=!!(g.start&&g.start.date&&!g.start.dateTime);
+  const s0=allDay?parse(g.start.date):new Date(g.start.dateTime),e0=allDay?parse((g.end&&g.end.date)||g.start.date):new Date((g.end&&g.end.dateTime)||g.start.dateTime);
+  if(isNaN(s0))return[];
+  if(Array.isArray(g.recurrence)&&g.recurrence.length){ // herhalende afspraak zelf uitrekenen
+    const f=d=>allDay?key(d).replace(/-/g,''):`${key(d).replace(/-/g,'')}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+    const ics=`BEGIN:VEVENT\nUID:${g.id}\nSUMMARY:${title}\nDTSTART${allDay?';VALUE=DATE':''}:${f(s0)}\nDTEND${allDay?';VALUE=DATE':''}:${f(e0)}\n${g.recurrence.join('\n')}\nEND:VEVENT`;
+    return icsToEvents(ics).map(x=>Object.assign(x,{rec:true,id:'g-'+g.id+'-'+x.date,type,emoji,color:t.color,work:t.work&&!allDay,src:'g',cal:cal.id,gid:g.id}));
+  }
+  if(g.recurringEventId&&g.originalStartTime){const os=g.originalStartTime.date?parse(g.originalStartTime.date):new Date(g.originalStartTime.dateTime);const x=mk('g-'+g.recurringEventId+'-'+key(os),s0,e0,allDay,false);x.gid=g.recurringEventId;x.exc=true;x.rec=true;return[x]}
+  return[mk('g-'+g.id,s0,e0,allDay,g.eventType==='BIRTHDAY')];
+}
+async function gSync(manual){
+  if(!gmcp||gBusy)return;gBusy=true;gStatus('Bezig met synchroniseren…');
+  try{
+    if(!gCals.length){
+      const r=await gmcp.callTool(GS,'list_calendars',{});
+      gCals=((r.payload&&r.payload.calendars)||[]).filter(c=>!/holiday@group/.test(c.id)).map(c=>{const nm=String(c.summary||c.id);return{id:c.id,summary:nm,name:/@gmail\.com$|@/.test(nm)&&c.id===nm?'Mijn agenda':nm.replace(/ - Persoonlijk rooster.*$/,' rooster'),todo:/todoist/i.test(nm)}});
+      let first=!Object.keys(gPref).length;
+      gCals.forEach(c=>{if(!gPref[c.id])gPref[c.id]={on:first,kind:/rooster|universiteit|uu\b/i.test(c.summary)&&!/hermes/i.test(c.summary)?'studie':'auto'}});
+      gSave();drawCals();
+    }
+    const from=addDays(key(new Date()),-7),to=addDays(key(new Date()),60),got=[],ok=new Set();
+    for(const c of gCals.filter(c=>(gPref[c.id]||{}).on)){
+      let tok,guard=0;
+      do{const r=await gmcp.callTool(GS,'list_events',Object.assign({calendarId:c.id,startTime:isoLocal(from),endTime:isoLocal(to),pageSize:250,orderBy:'startTime'},tok?{pageToken:tok}:{}),{cache:{staleTime:6e4,gcTime:6e5,refresh:!!manual}});
+        const pl=r.payload||{};(pl.events||[]).forEach(g=>got.push(...gMap(g,c)));tok=pl.nextPageToken}while(tok&&guard++<5);
+      ok.add(c.id);
+    }
+    // samenvoegen: lokale check-ins, afvinken en opschuiven blijven bewaard
+    got.sort((x,y)=>(x.exc?1:0)-(y.exc?1:0));got.forEach(x=>delete x.exc);
+    const pushed=new Set(events.filter(e=>e.src!=='g'&&e.gid).map(e=>e.gid)),seen=new Set(),seenG=new Set();let add=0,chg=0;
+    for(const g of got){
+      if(pushed.has(g.gid)){seenG.add(g.gid);const o=events.find(e=>e.src!=='g'&&e.gid===g.gid);if(o&&!gPending.has(o.id)){o.gcalId=g.cal;
+        if(g.gsig&&o.gsig!==g.gsig&&g.time){Object.assign(o,{date:g.date,time:g.time,end:g.end});o.gsig=gSig(o);delete o.orig;chg++;persist(o)}
+        if(o.gsum&&g.title!==o.gsum){o.title=g.title.replace(/^[^\p{L}\p{N}]+\s*/u,'')||o.title;o.gsum=g.title;chg++;persist(o)}}continue}
+      if(gone.has(g.id))continue;seen.add(g.id);
+      const o=events.find(e=>e.id===g.id);
+      if(o){Object.assign(o,{title:g.title,cal:g.cal});if(!o.orig||gPending.has(o.id)===false&&o.gsig!==g.gsig&&!gPending.has(o.id)){Object.assign(o,{date:g.date,time:g.time,end:g.end});delete o.orig}o.gsig=g.gsig;if(o.log&&o.log.length||o.done)persist(o)}
+      else{g.added=Date.now();events.push(g);add++}
+    }
+    const before=events.length;
+    const goneG=events.filter(e=>e.src!=='g'&&e.gid&&e.gcalId&&ok.has(e.gcalId)&&e.date>=from&&e.date<to&&!seenG.has(e.gid)&&!(e.log&&e.log.length)&&!e.done);goneG.forEach(e=>{gone.add(e.id);if(store)try{store.doc(e.id).delete()}catch(x){}});if(goneG.length)saveGone();
+    events=events.filter(e=>!goneG.includes(e)&&!(e.src==='g'&&ok.has(e.cal)&&e.date>=from&&e.date<to&&!seen.has(e.id)&&!(e.log&&e.log.length)&&!e.done));
+    local.save();render();gPushAll();
+    const n=events.filter(e=>e.src==='g').length,d=new Date();
+    gStatus(`Gesynchroniseerd om ${pad(d.getHours())}:${pad(d.getMinutes())} · ${n} afspraken uit Google${add?` · ${add} nieuw`:''}${before-events.length?` · ${before-events.length} verwijderd`:''}.`);
+    if(manual)toast('Google Agenda bijgewerkt');
+  }catch(err){gErr(err);if(err&&err.retryable&&!manual){clearTimeout(gTimer);gTimer=setTimeout(()=>gSync(),(err.retryAfterMs||8000)+Math.random()*4000)}}
+  finally{gBusy=false}
+}
+
+async function gPush(e,quiet){
+  if(!gmcp)return;
+  const end=e.end||e.time,allDay=!e.time;let endDate=e.date;
+  if(e.time&&e.end&&e.end<=e.time)endDate=addDays(e.date,1);
+  const input={summary:`${e.emoji} ${e.title}`,startTime:`${e.date}T${allDay?'00:00':e.time}:00`,endTime:allDay?`${addDays(e.date,1)}T00:00:00`:`${endDate}T${end}:00`,description:'Gemaakt in de Dokterskalender',useDefaultReminders:false,notificationLevel:'NONE'};
+  if(allDay)input.allDay=true;
+  try{const r=await gmcp.callTool(GS,'create_event',input);const id=r.payload&&(r.payload.id||(r.payload.event&&r.payload.event.id));if(id){e.gid=id;e.gcal='primary';e.gsig=gSig(e);e.gsum=input.summary;e.gnorem=1;delete e.gpush;persist(e)}else delete e.gpush;if(!quiet)toast('Ook in Google Agenda gezet')}
+  catch(err){delete e.gpush;if(!quiet)toast(err&&err.code==='needs_reauth'?'Verbind Google Calendar opnieuw in claude.ai':'Niet in Google Agenda gezet. Probeer het later opnieuw.')}
+}
+// ===== Terugschrijven naar Google Agenda =====
+const pushSince=+(ls.get('-pushSince')||0)||(()=>{const t=Date.now();ls.set('-pushSince',String(t));return t})();
+function gWants(e){return e&&!e.virtual&&e.src!=='g'&&!e.gid&&!e.gpush&&!e.yearly&&!e.done&&e.date>=todayK}
+function gAuto(e){if(typeof gmcp==='undefined'||!gmcp||!gWants(e))return;e.gpush=1;setTimeout(()=>gPush(e,true),400)}
+let gAllDone=false;
+let gNoRemDone=false;
+async function gNoRemAll(){if(gNoRemDone||!gmcp)return;gNoRemDone=true;const l=events.filter(e=>e.src!=='g'&&e.gid&&!e.gnorem&&e.date>=todayK);let n=0;
+  for(const e of l){const input={eventId:e.gid,useDefaultReminders:false,notificationLevel:'NONE'};if(e.gcalId&&e.gcalId!=='primary')input.calendarId=e.gcalId;
+    try{await gmcp.callTool(GS,'update_event',input);e.gnorem=1;persist(e);n++}catch(err){if(err&&(err.code==='approval_required'||err.code==='consent_required'))break}await new Promise(r=>setTimeout(r,300))}
+  if(n)toast(`Google-herinneringen uitgezet voor ${n} ${n===1?'activiteit':'activiteiten'}`)}
+async function gPushAll(){gNoRemAll();if(gAllDone||!gmcp)return;gAllDone=true;events.forEach(e=>{delete e.gpush});const l=events.filter(gWants);for(const e of l){e.gpush=1;await gPush(e,true);await new Promise(r=>setTimeout(r,350))}if(l.length)toast(`${l.length} ${l.length===1?'activiteit':'activiteiten'} in Google Agenda gezet`)}
+async function gDel(e){if(typeof gmcp==='undefined'||!gmcp||!e||!e.gid||e.rec||e.yearly)return;const cal=e.src==='g'?e.cal:(e.gcalId||'primary'),input={eventId:e.gid,notificationLevel:'NONE'};if(cal&&cal!=='primary')input.calendarId=cal;
+  try{await gmcp.callTool(GS,'delete_event',input);toast('Ook uit Google Agenda verwijderd')}catch(err){if(err&&(err.code==='approval_required'||err.code==='not_in_manifest'||err.code==='consent_required'))toast('Verbind Google opnieuw om ook daar te verwijderen');else toast('Alleen hier verwijderd; Google Agenda lukte niet')}}
+const gPending=new Map(),gRO=new Set();let gTimerW=0;
+function gSig(e){return e.date+(e.time||'')+(e.end||'')}
+function gSum(e){return `${e.emoji} ${e.title}`}
+function gQueue(e){
+  if(!e||!e.gid||e.rec||e.yearly||!e.time||!e.end)return;if(typeof gmcp==='undefined'||!gmcp)return;
+  const cal=e.src==='g'?e.cal:'primary';if(gRO.has(cal))return;
+  if(e.gsig===undefined&&!e.orig){e.gsig=gSig(e);return}
+  if(e.gsig===gSig(e)&&(e.src==='g'||!e.gsum||e.gsum===gSum(e)))return;gPending.set(e.id,e);clearTimeout(gTimerW);gTimerW=setTimeout(gFlush,2500);
+}
+async function gFlush(){
+  for(const [id,e] of [...gPending]){gPending.delete(id);
+    let endDate=e.date;if(e.end<=e.time)endDate=addDays(e.date,1);
+    const input={eventId:e.gid,startTime:`${e.date}T${e.time}:00`,endTime:`${endDate}T${e.end}:00`,notificationLevel:'NONE'};if(e.src!=='g'&&e.gsum!==gSum(e))input.summary=gSum(e);if(e.src!=='g'){input.useDefaultReminders=false;e.gnorem=1}
+    const cal=e.src==='g'?e.cal:'primary';if(cal&&cal!=='primary')input.calendarId=cal;
+    try{await gmcp.callTool(GS,'update_event',input);e.gsig=gSig(e);if(input.summary)e.gsum=input.summary;delete e.orig;local.save();if(store)try{store.doc(e.id).set(e)}catch(x){}}
+    catch(err){if(err&&err.code==='tool_error'){gRO.add(cal);toast('Deze agenda kan niet vanuit hier worden aangepast; de tijd staat alleen in de kalender')}
+      else if(err&&(err.code==='approval_required'||err.code==='not_in_manifest'))toast('Geef toestemming om Google Agenda bij te werken');}
+  }
+}
+
+
+function gUI(){const on=!!gmcp;$('gConnect').hidden=on&&!!gTok&&Date.now()<gExp;$('gSync').hidden=!on;$('gDisc').hidden=!on;$('gCals').hidden=!on;if(!gcid()){$('gConnect').hidden=true;gStatus('Google-koppeling is nog niet ingesteld.')}}
+$('gConnect').addEventListener('click',async()=>{try{gStatus('Inloggen bij Google…');await gAuth(true);gmcp=GAPI;gUI();await gSync(true)}catch(e){gErr(e);gUI()}});
+$('gSync').addEventListener('click',async()=>{if(!gTok||Date.now()>=gExp){try{await gAuth(true)}catch(e){gErr(e);gUI();return}}gUI();gSync(true)});
+$('gDisc').addEventListener('click',()=>{try{if(gTok&&window.google)google.accounts.oauth2.revoke(gTok)}catch(e){}gTok=null;gExp=0;gmcp=null;localStorage.removeItem('dk-gtok');localStorage.removeItem('dk-gon');
+  events=events.filter(e=>!(e.src==='g'&&!(e.log&&e.log.length)&&!e.done));local.save();render();gStatus('Ontkoppeld. Je afspraken uit Google zijn uit de app gehaald.');gUI()});
+(function(){if(gcid()&&localStorage.getItem('dk-gon')){gmcp=GAPI;if(gTok&&Date.now()<gExp)gSync();else gStatus('Tik op <b>Verbinden met Google</b> om weer te synchroniseren.')}else if(gcid())gStatus('Nog niet verbonden.');gUI();
+  setInterval(()=>{if(!document.hidden&&gmcp&&gTok&&Date.now()<gExp)gSync()},2*6e4);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gmcp&&gTok&&Date.now()<gExp)gSync()});})();
+
 // ===== menu en pagina's =====
 var page='agenda';
 const PAGE_T={vandaag:'Vandaag',coschappen:'Coschappen',tentamens:'Tentamens',taken:'Taken en notities',instellingen:'Instellingen',gegevens:'Gegevens'};
