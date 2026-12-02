@@ -873,6 +873,11 @@ body.ready .chip,body.ready .ev:not(.focus),body.ready .blk:not(.hl),body.ready 
   .qabox,.vbox{max-height:calc(100vh - 16px)}
   .qa,.voice{padding:8px;align-items:end}
 }
+.pair{border:1px solid #6dff8c;border-radius:var(--r);padding:12px 14px;margin:0 0 12px;background:color-mix(in srgb,#6dff8c 6%,transparent)}
+.pair[hidden]{display:none!important}
+.pair p{margin:4px 0 8px;font-size:13px;color:var(--soft)}
+.pair .row{display:flex;gap:8px}.pair .row .in{flex:1;min-width:0}
+.pairx{background:none;border:0;color:var(--soft);font:inherit;font-size:12px;padding:8px 0 0;cursor:pointer;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -902,6 +907,12 @@ body.ready .chip,body.ready .ev:not(.focus),body.ready .blk:not(.hl),body.ready 
     <button class="btn" id="noteBtn">+ Notitie</button>
     <button class="btn" id="voiceBtn" title="Inspreken: activiteit, taak of notitie (V)"><span aria-hidden="true">◉</span> Inspreken</button>
     <button class="btn primary" id="aiBtn" hidden>Assistent</button>
+  </div>
+  <div class="pair" id="pair" hidden>
+    <b>Gebruik je de kalender ook op een ander toestel?</b>
+    <p>Open daar <i>Gegevens → Synchroniseren</i>, kopieer de koppelcode en plak hem hier. Dan zie je op beide toestellen dezelfde agenda.</p>
+    <div class="row"><input class="in" id="pairIn" placeholder="Plak de koppelcode" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn primary" id="pairGo" type="button">Koppel</button></div>
+    <button class="pairx" id="pairNo" type="button">Dit is mijn eerste toestel</button>
   </div>
   <div class="runbar" id="runbar" hidden><span class="dot"></span><b id="runTitle"></b><span class="clock" id="runClock">0:00:00</span><span class="btns"><button id="runPause">Pauze</button><button id="runFocus">Focus</button><button id="runStop" class="out">Uitchecken</button></span></div>
   <main>
@@ -1126,7 +1137,7 @@ const SYNC=(()=>{
   async function pull(){await flush();const rows=await rpc('kal_get',{code});lastOk=Date.now();lastErr='';ui();return rows.filter(r=>!(r.data&&r.data._deleted)).map(r=>({id:r.doc_id,data:r.data}))}
   function ui(){const el=document.getElementById('syncSt');if(!el)return;const n=Object.keys(q).length;el.textContent=lastErr?`Offline · ${n} wijziging${n===1?'':'en'} wacht${n===1?'':'en'}`:lastOk?`Gesynchroniseerd om ${new Date(lastOk).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}`:'Verbinden…'}
   addEventListener('online',flush);setInterval(flush,30000);
-  return{get code(){return code},setCode(c){c=c.trim().toLowerCase().replace(/\s+/g,'');if(c.replace(/-/g,'').length<20)return false;code=c;localStorage.setItem(K,c);return true},put,pull,flush,ui};
+  return{get code(){return code},setCode(c){c=String(c||'').trim().toLowerCase();const m=c.match(/koppel=([a-z0-9-]+)/);if(m)c=m[1];c=c.replace(/[^a-z0-9-]/g,'');if(c.replace(/-/g,'').length<20)return false;code=c;localStorage.setItem(K,c);return true},put,pull,flush,ui};
 })();
 window.claude={use:async name=>{
   if(name==='db')return{collection:()=>({get:async()=>SYNC.pull(),doc:id=>({set:async v=>SYNC.put(id,v),delete:async()=>SYNC.put(id,null,true)})})};
@@ -2445,8 +2456,14 @@ function isNowE(e){const r=running();if(r)return r===e;if(e.virtual){const t=Dat
 const inMin=ms=>{const m=Math.round(ms/6e4);return m<60?`over ${m} min`:`over ${Math.floor(m/60)} u ${pad(m%60)}`};
 let myName='';
 $('syncCode').textContent=SYNC.code;SYNC.ui();
-$('syncCopy').addEventListener('click',()=>{try{navigator.clipboard.writeText(SYNC.code);toast('Koppelcode gekopieerd')}catch(e){toast('Kopiëren lukte niet, selecteer de code zelf')}});
-$('syncLink').addEventListener('click',async()=>{const v=$('syncIn').value;if(!SYNC.setCode(v)){toast('Die code is te kort');return}$('syncCode').textContent=SYNC.code;$('syncIn').value='';toast('Gekoppeld, agenda wordt opgehaald…');await init();toast('Agenda gesynchroniseerd')});
+async function linkCode(v,silent){if(!SYNC.setCode(v)){toast('Die code klopt niet, kopieer hem opnieuw');return false}localStorage.setItem('dk-paired','1');$('pair').hidden=true;$('syncCode').textContent=SYNC.code;if(!silent)toast('Gekoppeld, agenda wordt opgehaald…');await init();toast('Agenda gesynchroniseerd');return true}
+{const m=location.hash.match(/koppel=([a-z0-9-]{20,})/i);if(m){history.replaceState(null,'',location.pathname);linkCode(m[1])}
+ else if(!localStorage.getItem('dk-paired'))$('pair').hidden=false}
+$('pairGo').addEventListener('click',()=>linkCode($('pairIn').value));
+$('pairIn').addEventListener('keydown',ev=>{if(ev.key==='Enter')linkCode($('pairIn').value)});
+$('pairNo').addEventListener('click',()=>{localStorage.setItem('dk-paired','1');$('pair').hidden=true;$('foldUp').open=true;toast('Je koppelcode staat onder Gegevens → Synchroniseren')});
+$('syncCopy').addEventListener('click',()=>{try{navigator.clipboard.writeText(SYNC.code);localStorage.setItem('dk-paired','1');toast('Koppelcode gekopieerd')}catch(e){toast('Kopiëren lukte niet, selecteer de code zelf')}});
+$('syncLink').addEventListener('click',async()=>{if(await linkCode($('syncIn').value))$('syncIn').value=''});
 $('nameIn').value=localStorage.getItem('dk-name')||'';
 $('nameIn').addEventListener('change',()=>{localStorage.setItem('dk-name',$('nameIn').value.trim());myName=$('nameIn').value.trim().split(' ')[0];setHello()});
 setInterval(()=>{if(!document.hidden&&!editing)init().catch(()=>{})},60000);
