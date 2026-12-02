@@ -915,6 +915,7 @@ body.ready .chip,body.ready .ev:not(.focus),body.ready .blk:not(.hl),body.ready 
 .navx{border:0;background:none;color:var(--soft);font-size:26px;cursor:pointer;line-height:1}
 .navl{margin:14px 8px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
 .nav button[data-go]{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;padding:11px 10px;border-radius:10px;cursor:pointer}
+.nav button[data-go] .navn{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:var(--soft)}
 .nav button[data-go] span{width:20px;text-align:center;color:var(--soft)}
 .nav button[data-go]:hover{background:var(--cell)}
 .nav button[data-go].on{background:var(--cell);box-shadow:inset 3px 0 0 #6dff8c}
@@ -1037,6 +1038,33 @@ body[data-page=boodschappen] #shopPage,body[data-page=budget] #budPage{display:b
 @media(max-width:600px){.brow>span{flex-basis:100%}.bctl{width:100%;margin-left:0}.bctl select.in{flex:1;min-width:0}.prow .padd [data-pamt]{width:88px}.prow .padd .wide{display:none}.prow .padd .btn{width:44px;padding:0;font-size:20px}}
 .bctl select.in{text-align:left;text-align-last:left}.ptot span:first-child{white-space:nowrap}
 @media(max-width:600px){.bctl .mini{flex:1;min-width:0}.bctl .mini .in{width:100%}.brow[data-bid] .bctl:has(.mini) select.in{flex:0 0 112px}}
+
+/* to-do */
+body[data-page=todo] #todoPage{display:block!important}#todoPage{display:none}
+body[data-page=taken] #taskPanel .tabs2,body[data-page=taken] #paneT{display:none!important}body[data-page=taken] #notesPanel{display:block!important}
+.tdopts .sblbl{margin:12px 0 6px}
+#tdDate{margin-top:8px;max-width:220px}
+#tdPrio.on{background:color-mix(in srgb,#ff6b6b 22%,var(--cell));border-color:#ff6b6b}
+.tdgrp{margin-top:18px}.tdgrp>b{display:block;font-size:12px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}.tdgrp.late>b{color:#ff6b6b}
+.tdul{list-style:none;margin:0;padding:0}
+.tdul li{border-bottom:1px solid var(--line);padding:8px 0}
+.tdrow{display:flex;align-items:center;gap:10px}
+.tdrow input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#6dff8c}
+.tdrow .tx{flex:1;min-width:0;font-size:15px}.tdrow .tx small{display:block;font-size:12px;color:var(--soft);margin-top:2px}
+.tdrow .tx .pr{color:#ff6b6b;font-weight:800;margin-right:4px}
+.tdul li.done .tx{color:var(--soft)}.tdul li.done .tx>span{text-decoration:line-through}
+.tdrow .plan{flex:none;min-height:32px;border-radius:8px;border:1px solid var(--line);background:var(--cell);color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:0 10px;cursor:pointer}
+.tdrow .plan.on{border-color:#4fd8ff;color:#4fd8ff}
+.tdrow .x{flex:none;width:30px;height:30px;border:0;background:none;color:var(--soft);font-size:18px;cursor:pointer}
+.tdplan{margin:8px 0 2px 32px;padding:10px;border:1px dashed var(--line);border-radius:var(--r)}
+.tdplan small{display:block;color:var(--soft);font-size:12px;margin-bottom:6px}
+.tdsug{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tdsug button{min-height:36px;border-radius:999px;border:1px solid #4fd8ff;background:color-mix(in srgb,#4fd8ff 10%,var(--cell));color:var(--ink);font:inherit;font-size:13px;font-weight:600;padding:0 12px;cursor:pointer}
+.tdown{display:flex;gap:6px;flex-wrap:wrap}.tdown .in{min-height:38px;flex:1;min-width:120px}
+.tdclear{margin-top:8px;border:0;background:none;color:var(--soft);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:0}
+.pushbox{border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:0 0 14px;background:var(--cell)}.pushbox p{margin:4px 0 10px;font-size:13px;color:var(--soft)}.pushbox .row{display:flex;flex-wrap:wrap;gap:8px}
+.pushask{border-color:#4fd8ff;background:color-mix(in srgb,#4fd8ff 6%,transparent)}
+@media(max-width:600px){.tdplan{margin-left:0}}
 </style>
 </head>
 <body>
@@ -1065,7 +1093,8 @@ body[data-page=boodschappen] #shopPage,body[data-page=budget] #budPage{display:b
   <button type="button" data-go="budget"><span>€</span>Budget</button>
   <p class="navl">Overzicht</p>
   <button type="button" data-go="vandaag"><span>◔</span>Vandaag</button>
-  <button type="button" data-go="taken"><span>▣</span>Taken en notities</button>
+  <button type="button" data-go="todo"><span>☑︎</span>To-do <em class="navn"></em></button>
+  <button type="button" data-go="taken"><span>✎</span>Notities</button>
   <p class="navl">App</p>
   <button type="button" data-go="instellingen"><span>⚙︎</span>Instellingen</button>
   <button type="button" data-go="gegevens"><span>⇅</span>Gegevens en synchroniseren</button>
@@ -1088,6 +1117,11 @@ body[data-page=boodschappen] #shopPage,body[data-page=budget] #budPage{display:b
     <button class="btn" id="noteBtn">+ Notitie</button>
     <button class="btn" id="voiceBtn" title="Inspreken: activiteit, taak of notitie (V)"><span aria-hidden="true">◉</span> Inspreken</button>
     <button class="btn primary" id="aiBtn" hidden>Assistent</button>
+  </div>
+  <div class="pair pushask" id="pushAsk" hidden>
+    <b>Een melding 10 minuten voor elke activiteit?</b>
+    <p>Dan krijg je ook een seintje als de app dicht is.</p>
+    <div class="row"><button class="btn primary" type="button" data-push="on">Meldingen aanzetten</button><button class="btn" type="button" data-push="later">Niet nu</button></div>
   </div>
   <div class="pair" id="pair" hidden>
     <b>Gebruik je de kalender ook op een ander toestel?</b>
@@ -1158,6 +1192,17 @@ body[data-page=boodschappen] #shopPage,body[data-page=budget] #budPage{display:b
           <div class="rotform"><input class="in" id="exName" placeholder="Bijv. Eindtoets interne geneeskunde"><label>Datum<input class="in" type="date" id="exDate"></label><label>Tijd<input class="in" type="time" id="exTime"></label><button class="btn primary" id="exAdd" type="button">Toevoegen</button></div>
         </details>
       </div>
+      <div class="panel page" id="todoPage">
+        <div class="phd"><h3>To-do</h3></div>
+        <form class="shopform" id="tdForm"><input class="in" id="tdIn" maxlength="120" placeholder="Wat moet je nog doen?" autocomplete="off"><button class="btn primary" type="submit">Voeg toe</button></form>
+        <div class="tdopts">
+          <p class="sblbl">Hoe lang duurt het</p><div class="types" id="tdMin"></div>
+          <p class="sblbl">Wanneer moet het af</p><div class="types" id="tdDue"></div><input class="in" type="date" id="tdDate" hidden aria-label="Kies een datum">
+          <p class="sblbl">Soort</p><div class="types" id="tdCat"></div>
+          <div class="types" style="margin-top:10px"><button type="button" id="tdPrio" style="--c:#ff6b6b">! Belangrijk</button></div>
+        </div>
+        <div id="tdList"></div>
+      </div>
       <div class="panel page" id="shopPage">
         <div class="phd"><h3>Boodschappen</h3></div>
         <form class="shopform" id="shopForm"><input class="in" id="shopIn" maxlength="60" placeholder="Wat heb je nodig?" autocomplete="off"><button class="btn primary" type="submit">Voeg toe</button></form>
@@ -1196,6 +1241,9 @@ body[data-page=boodschappen] #shopPage,body[data-page=budget] #budPage{display:b
         <p class="note" id="status" style="margin-top:8px">Laden…</p>
       </div>
       <details class="panel fold" id="foldWerk"><summary><h3>Instellingen</h3><span class="chev" aria-hidden="true"></span></summary><div class="foldbody">
+        <div class="pushbox" id="pushBox"><b>Meldingen</b><p id="pushSt">Je krijgt 10 minuten voor elke activiteit een melding, ook als de app dicht is.</p>
+          <div class="row"><button class="btn primary" type="button" data-push="on" id="pushOnBtn">Meldingen aanzetten</button><button class="btn" type="button" data-push="test" id="pushTestBtn" hidden>Testmelding</button><button class="btn" type="button" data-push="off" id="pushOffBtn" hidden>Uitzetten</button></div></div>
+
         <div hidden><div class="tiles" id="tiles"></div><div id="bars"></div><div id="warns"></div><h3 id="meTitle"></h3><div id="me"></div><p class="streak" id="streak"></p><div class="tiles" id="disc"></div></div><button id="weekBtn" type="button" hidden></button>
         <p class="sound" id="soundNote" hidden>Klik één keer ergens op de pagina om geluid voor herinneringen en alarm aan te zetten.</p>
         <label class="check"><input type="checkbox" id="cBed"> Bedtijd-melding, stil (10 min vooraf)</label>
@@ -1693,7 +1741,7 @@ async function init(){
       const remote=all.filter(e=>e&&e.id&&e.date&&!gone.has(e.id)).map(e=>{delete e._doc;return fix(e)});
       all.filter(e=>e&&e.id&&e.date&&gone.has(e.id)).forEach(e=>{try{store.doc(e.id).delete()}catch(x){}});
       const ids=new Set(remote.map(e=>e.id)),extra=events.filter(e=>!ids.has(e.id)&&!gone.has(e.id));
-      {const tb2=all.find(v=>v._doc==='_tasks'||(Array.isArray(v.tasks)&&!v.date));if(tb2&&Array.isArray(tb2.tasks)){const ids=new Set(tasks.map(n=>n.id));tb2.tasks.forEach(n=>{if(!ids.has(n.id)&&!gone.has(n.id))tasks.push(n)});tasks=tasks.filter(n=>!gone.has(n.id))}}
+      {const tb2=all.find(v=>v._doc==='_tasks'||(Array.isArray(v.tasks)&&!v.date));if(tb2&&Array.isArray(tb2.tasks)){const ids=new Set(tasks.map(n=>n.id));tb2.tasks.forEach(n=>{if(gone.has(n.id))return;if(!ids.has(n.id))tasks.push(n);else{const l=tasks.find(x=>x.id===n.id);if(l&&(n.u||0)>(l.u||0))Object.assign(l,n)}});tasks=tasks.filter(n=>!gone.has(n.id))}}
       {const rb=all.find(v=>v._doc==='_rots'||(Array.isArray(v.rots)&&!v.date));if(rb&&Array.isArray(rb.rots)){const ids=new Set(rots.map(r=>r.id));rb.rots.forEach(r=>{if(!ids.has(r.id))rots.push(r)});localStorage.setItem('dk-rots',JSON.stringify(rots));drawRots()}else if(rots.length)saveRots()}
       try{window.__mergeShopBud&&window.__mergeShopBud(all)}catch(x){}
       events=remote.concat(extra);extra.filter(e=>e.src!=='g').forEach(e=>persist(e));local.save();saveGone();saveNotes();drawNotes();saveTasks();drawTasks();
@@ -2341,18 +2389,18 @@ function freeGaps(k){
   if(cur<+en)out.push({s:cur,e:+en});
   return out.filter(g=>g.e-g.s>=15*6e4).map(g=>({k,s:g.s,e:g.e,min:Math.round((g.e-g.s)/6e4)}));
 }
-function gapsHTML(k,hp){if(!tasks||!tasks.length)return'';try{const d0=+parse(k);return freeGaps(k).map(g=>{const top=(g.s-d0)/36e5*hp,h=(g.e-g.s)/36e5*hp;return h<14?'':`<div class="gapz" style="top:${top}px;height:${h-2}px"><span>vrij ${durTxt(g.min)}</span></div>`}).join('')}catch(e){return''}}
+function gapsHTML(k,hp){if(!tasks||!tasks.some(t=>!t.done&&!t.plan))return'';try{const d0=+parse(k);return freeGaps(k).map(g=>{const top=(g.s-d0)/36e5*hp,h=(g.e-g.s)/36e5*hp;return h<14?'':`<div class="gapz" style="top:${top}px;height:${h-2}px"><span>vrij ${durTxt(g.min)}</span></div>`}).join('')}catch(e){return''}}
 function fitGap(min,from){for(let i=0;i<14;i++){const k=addDays(from,i);const g=freeGaps(k).find(g=>g.min>=min);if(g)return g}return null}
 function planTask(t,k,start){
   const s=new Date(start),en=new Date(+s+t.min*6e4);
   const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),done:false,added:Date.now(),type:'taak',spec:null,title:t.text,date:k,time:hm(s),end:hm(en),emoji:T.taak.emoji,color:T.taak.color,work:false,yearly:false,points:0};
-  events.push(e);persist(e);tasks=tasks.filter(x=>x!==t);if(armTask===t.id)armTask=null;saveTasks();
+  events.push(e);persist(e);t.plan={d:k,h:e.time,eid:e.id};t.u=Date.now();if(armTask===t.id)armTask=null;saveTasks();
   sel=k;const d=parse(k);view=new Date(d.getFullYear(),d.getMonth(),1);render();drawTasks();
   toast(`▣ ${t.text} ingepland · ${relDay(k).toLowerCase()} ${e.time}–${e.end}`);
 }
 function drawTasks(){
   $('tasksTitle').textContent=tasks.length?`Taken · ${tasks.length}`:'Taken';
-  $('tasks').innerHTML=tasks.map(t=>`<li class="task${armTask===t.id?' arm':''}" draggable="true" data-task="${t.id}"><span class="tx" title="Tik om te kiezen, dan tik je op een vrij gat">${esc(t.text)}<small>${durTxt(t.min)}${armTask===t.id?' · kies een vrij gat':''}</small></span><button data-tact="plan" title="Zet in het eerste vrije gat dat past">Plan</button><button class="i" data-tact="done" aria-label="Afgerond">✓</button><button class="i" data-tact="del" aria-label="Verwijderen">×</button></li>`).join('');
+  $('tasks').innerHTML=tasks.filter(t=>!t.done&&!t.plan).map(t=>`<li class="task${armTask===t.id?' arm':''}" draggable="true" data-task="${t.id}"><span class="tx" title="Tik om te kiezen, dan tik je op een vrij gat">${esc(t.text)}<small>${durTxt(t.min)}${armTask===t.id?' · kies een vrij gat':''}</small></span><button data-tact="plan" title="Zet in het eerste vrije gat dat past">Plan</button><button class="i" data-tact="done" aria-label="Afgerond">✓</button><button class="i" data-tact="del" aria-label="Verwijderen">×</button></li>`).join('');
   const k=sel<todayK?todayK:sel,gs=freeGaps(k);
   $('gapsTitle').textContent='Vrije gaten · '+relDay(k).toLowerCase();
   $('gaps').innerHTML=gs.length?gs.map(g=>`<button class="gapc" data-gk="${g.k}" data-gs="${g.s}" data-gm="${g.min}">${hm(new Date(g.s))}–${hm(new Date(g.e))} · ${durTxt(g.min)}</button>`).join(''):'<span class="none">Geen vrije tijd meer op deze dag.</span>';
@@ -2365,7 +2413,7 @@ $('tasks').addEventListener('click',ev=>{
   const g=fitGap(t.min,sel<todayK?todayK:sel);if(!g)return toast(`Geen vrij gat van ${durTxt(t.min)} in de komende 2 weken`);planTask(t,g.k,g.s);
 });
 $('gaps').addEventListener('click',ev=>{const c=ev.target.closest('.gapc');if(!c)return;const k=c.dataset.gk,s=+c.dataset.gs,m=+c.dataset.gm;
-  let t=tasks.find(x=>x.id===armTask)||tasks.find(x=>x.min<=m);
+  let t=tasks.find(x=>x.id===armTask)||tasks.find(x=>!x.done&&!x.plan&&x.min<=m);
   if(!t){if(tasks.length)return toast('Geen taak die in dit gat past');const d=new Date(s);return openQuick(k,hm(d))}
   planTask(t,k,s)});
 // slepen van taken
@@ -2948,12 +2996,12 @@ $('gDisc').addEventListener('click',()=>{try{if(gTok&&window.google)google.accou
 
 // ===== menu en pagina's =====
 var page='agenda';
-const PAGE_T={boodschappen:'Boodschappen',budget:'Budget',vandaag:'Vandaag',coschappen:'Coschappen',tentamens:'Tentamens',taken:'Taken en notities',instellingen:'Instellingen',gegevens:'Gegevens'};
+const PAGE_T={boodschappen:'Boodschappen',budget:'Budget',vandaag:'Vandaag',coschappen:'Coschappen',tentamens:'Tentamens',taken:'Notities',todo:'To-do',instellingen:'Instellingen',gegevens:'Gegevens'};
 function openNav(o){$('nav').classList.toggle('open',o);$('navbg').hidden=!o;$('nav').setAttribute('aria-hidden',!o);$('menuBtn').setAttribute('aria-expanded',o);if(o)setTimeout(()=>{const b=$('nav').querySelector('.on')||$('nav').querySelector('button[data-go]');b&&b.focus({preventScroll:true})},50)}
 function markNav(){$('nav').querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===page&&(page!=='agenda'||b.dataset.m===mode)))}
 function goPage(p,m){page=p;document.body.dataset.page=p;if(p==='agenda'&&m){mode=m;const d=parse(sel);view=new Date(d.getFullYear(),d.getMonth(),1)}
   if(p==='instellingen')$('foldWerk').open=true;if(p==='gegevens')$('foldUp').open=true;
-  if(p==='boodschappen')drawShop();if(p==='budget'){budYM=null;drawBud()}if(p==='coschappen')drawCo();if(p==='tentamens')drawEx();if(p==='vandaag')updDash();
+  if(p==='todo')drawTodo();if(p==='taken')setTab('n');if(p==='boodschappen')drawShop();if(p==='budget'){budYM=null;drawBud()}if(p==='coschappen')drawCo();if(p==='tentamens')drawEx();if(p==='vandaag')updDash();
   render(1);markNav();scrollTo(0,0)}
 $('menuBtn').addEventListener('click',()=>openNav(true));$('navX').addEventListener('click',()=>openNav(false));$('navbg').addEventListener('click',()=>openNav(false));
 $('nav').addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(!b)return;openNav(false);goPage(b.dataset.go,b.dataset.m)});
@@ -3164,6 +3212,113 @@ function mergeShopBud(all){
 }
 window.__mergeShopBud=mergeShopBud;
 drawShop();drawBud();
+
+
+// ===== To-do =====
+const TD_MIN=[[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 uur'],[90,'1,5 uur'],[120,'2 uur'],[180,'3 uur']];
+const TD_CAT=[['co','Coschap','#4fd8ff'],['st','Studie','#6dff8c'],['re','Regelen','#ffb020'],['th','Thuis','#b48cff'],['pe','Persoonlijk','#ff9ad5'],['we','Werk','#5fb3ff']];
+const TD_DUE=[['','Geen'],['0','Vandaag'],['1','Morgen'],['w','Deze week'],['nw','Volgende week'],['k','Kies datum']];
+let tdOpt={min:+(localStorage.getItem('dk-tdmin')||30),due:'',cat:'',prio:false},tdOpen=null;
+const touchT=t=>{t.u=Date.now()};
+function tdDueKey(v){if(!v)return'';const dow=(parse(todayK).getDay()+6)%7;if(v==='0')return todayK;if(v==='1')return addDays(todayK,1);if(v==='w')return addDays(todayK,dow<=4?4-dow:6-dow);if(v==='nw')return addDays(todayK,7-dow+4);if(v==='k')return $('tdDate').value||'';return''}
+function tdOpts(){
+  $('tdMin').innerHTML=TD_MIN.map(([m,l])=>`<button type="button" data-tdmin="${m}" class="${tdOpt.min===m?'on':''}" style="--c:#4fd8ff">${l}</button>`).join('');
+  $('tdDue').innerHTML=TD_DUE.map(([v,l])=>`<button type="button" data-tddue="${v}" class="${tdOpt.due===v?'on':''}" style="--c:#ffb020">${l}</button>`).join('');
+  $('tdDate').hidden=tdOpt.due!=='k';
+  $('tdCat').innerHTML=TD_CAT.map(([v,l,c])=>`<button type="button" data-tdcat="${v}" class="${tdOpt.cat===v?'on':''}" style="--c:${c}">${l}</button>`).join('');
+  $('tdPrio').classList.toggle('on',tdOpt.prio);
+}
+function tdSlots(t){const out=[];const seen=new Set();for(let i=0;i<14&&out.length<4;i++){const k=addDays(todayK,i);for(const g of freeGaps(k)){if(g.min>=t.min&&!seen.has(k)){out.push(g);seen.add(k);break}}}return out}
+function tdWhen(k,h,min){const s=parse(k);const[a,b]=h.split(':').map(Number);s.setHours(a,b);const e=new Date(+s+min*6e4);return`${relDay(k)==='Vandaag'||relDay(k)==='Morgen'?relDay(k).toLowerCase():DAYS[s.getDay()].slice(0,2)+' '+short(k)} ${h}–${hm(e)}`}
+function drawTodo(){
+  if(!$('todoPage'))return;tdOpts();
+  const catOf=c=>TD_CAT.find(x=>x[0]===c);
+  const open=tasks.filter(t=>!t.done&&!t.plan),planned=tasks.filter(t=>!t.done&&t.plan),done=tasks.filter(t=>t.done);
+  const ord=(a,b)=>(!!b.prio-!!a.prio)||((a.due||'9')).localeCompare(b.due||'9')||(a.at||0)-(b.at||0);
+  const row=t=>{const c=catOf(t.cat),meta=[durTxt(t.min||30)];
+    if(t.due&&!t.done){const d=daysTo(t.due);meta.push(d<0?`${-d} ${-d===1?'dag':'dagen'} te laat`:d===0?'vandaag af':d===1?'morgen af':`af vóór ${DAYS[parse(t.due).getDay()].slice(0,2)} ${short(t.due)}`)}
+    if(c)meta.push(c[1]);
+    if(t.plan){const ev=events.find(e=>e.id===t.plan.eid);meta.unshift(ev?`ingepland ${tdWhen(ev.date,ev.time||t.plan.h,t.min||30)}`:'staat niet meer in je agenda')}
+    if(t.done&&t.doneAt)meta.push('afgerond '+relDay(key(new Date(t.doneAt))).toLowerCase());
+    const op=tdOpen===t.id&&!t.done;
+    let plan='';
+    if(op){const sl=tdSlots(t);plan=`<div class="tdplan"><small>Eerste vrije plekken van ${durTxt(t.min||30)}${t.due?` · af vóór ${short(t.due)}`:''}</small><div class="tdsug">${sl.length?sl.map(g=>`<button type="button" data-tdslot="${g.k}|${g.s}">${tdWhen(g.k,hm(new Date(g.s)),t.min||30)}</button>`).join(''):'<small>Geen vrije plek in de komende 2 weken.</small>'}</div>
+      <small>Of kies zelf</small><div class="tdown"><input class="in" type="date" data-tdd value="${t.due&&t.due>=todayK?t.due:todayK}"><input class="in" type="time" data-tdh value="${hm(new Date(Math.ceil(Date.now()/9e5)*9e5))}"><button class="btn primary" type="button" data-tdgo>Plan in</button></div></div>`}
+    return`<li class="${t.done?'done':''}" data-tid="${t.id}" style="--c:${c?c[2]:'#9a9a9a'}"><div class="tdrow"><input type="checkbox" data-tdchk ${t.done?'checked':''} aria-label="${esc(t.text)} afvinken"><span class="tx">${t.prio&&!t.done?'<span class="pr">!</span>':''}<span>${esc(t.text)}</span><small>${meta.join(' · ')}</small></span>${t.done?'':t.plan?`<button type="button" class="plan" data-tdview>Bekijk</button>`:`<button type="button" class="plan${op?' on':''}" data-tdplan aria-expanded="${op}">Inplannen</button>`}<button type="button" class="x" data-tddel aria-label="Verwijderen">×</button></div>${plan}</li>`};
+  const grp=(lab,l,cls)=>l.length?`<div class="tdgrp${cls?' '+cls:''}"><b>${lab} · ${l.length}</b><ul class="tdul">${l.map(row).join('')}</ul></div>`:'';
+  const late=[],tod=[],tom=[],wk=[],later=[],none=[];
+  open.sort(ord).forEach(t=>{if(!t.due)return none.push(t);const d=daysTo(t.due);(d<0?late:d===0?tod:d===1?tom:d<=7?wk:later).push(t)});
+  let h=grp('Te laat',late,'late')+grp('Vandaag',tod)+grp('Morgen',tom)+grp('Deze week',wk)+grp('Later',later)+grp('Zonder deadline',none)+grp('Ingepland',planned.sort((a,b)=>(a.plan.d+a.plan.h).localeCompare(b.plan.d+b.plan.h)));
+  if(done.length)h+=`<details class="tdgrp"${localStorage.getItem('dk-tddone')==='1'?' open':''} id="tdDoneBox"><summary class="sblbl" style="cursor:pointer;margin:0">Afgerond · ${done.length}</summary><ul class="tdul">${done.sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,60).map(row).join('')}</ul><button type="button" class="tdclear" data-tdclear>Afgeronde taken wissen</button></details>`;
+  if(!tasks.length)h='<p class="shopempty">Nog niets te doen. Schrijf hierboven op wat je moet doen, en plan het later in een vrij moment.</p>';
+  else if(!open.length&&!planned.length)h='<p class="shopempty">Alles gedaan. Lekker bezig.</p>'+h;
+  $('tdList').innerHTML=h;
+  {const b=$('tdDoneBox');if(b)b.addEventListener('toggle',()=>localStorage.setItem('dk-tddone',b.open?'1':'0'))}
+  const n=open.length+planned.length;const nb=$('nav').querySelector('[data-go=todo] em');if(nb)nb.textContent=n?n:'';
+}
+function tdPlan(t,k,start){
+  const s=new Date(start),en=new Date(+s+(t.min||30)*6e4);
+  const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),done:false,added:Date.now(),type:'taak',spec:null,title:t.text,date:k,time:hm(s),end:hm(en),emoji:T.taak.emoji,color:T.taak.color,work:false,yearly:false,points:0,task:t.id};
+  events.push(e);persist(e);t.plan={d:k,h:e.time,eid:e.id};touchT(t);saveTasks();tdOpen=null;render();drawTodo();
+  toast(`▣ ${t.text} ingepland · ${tdWhen(k,e.time,t.min||30)}`);
+}
+$('tdForm').addEventListener('submit',ev=>{ev.preventDefault();const v=$('tdIn').value.trim();if(!v)return;
+  if(tdOpt.due==='k'&&!$('tdDate').value){toast('Kies eerst een datum');$('tdDate').focus();return}
+  const t={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),text:v.slice(0,120),min:tdOpt.min,at:Date.now(),due:tdDueKey(tdOpt.due),cat:tdOpt.cat,prio:tdOpt.prio};touchT(t);
+  tasks.push(t);saveTasks();$('tdIn').value='';tdOpt.due='';tdOpt.prio=false;tdOpt.cat='';drawTodo();renderView();toast('Op je to-do gezet')});
+$('todoPage').addEventListener('click',ev=>{
+  const m=ev.target.closest('[data-tdmin]');if(m){tdOpt.min=+m.dataset.tdmin;localStorage.setItem('dk-tdmin',tdOpt.min);return tdOpts()}
+  const d=ev.target.closest('[data-tddue]');if(d){tdOpt.due=tdOpt.due===d.dataset.tddue?'':d.dataset.tddue;tdOpts();if(tdOpt.due==='k'){$('tdDate').min=todayK;$('tdDate').focus()}return}
+  const c=ev.target.closest('[data-tdcat]');if(c){tdOpt.cat=tdOpt.cat===c.dataset.tdcat?'':c.dataset.tdcat;return tdOpts()}
+  if(ev.target.closest('#tdPrio')){tdOpt.prio=!tdOpt.prio;return tdOpts()}
+  if(ev.target.closest('[data-tdclear]')){tasks.filter(t=>t.done).forEach(t=>gone.add(t.id));tasks=tasks.filter(t=>!t.done);saveGone();saveTasks();drawTodo();return toast('Afgeronde taken gewist')}
+  const li=ev.target.closest('[data-tid]');if(!li)return;const t=tasks.find(x=>x.id===li.dataset.tid);if(!t)return;
+  if(ev.target.closest('[data-tdchk]')){t.done=!t.done;t.doneAt=t.done?Date.now():null;touchT(t);
+    if(t.plan){const e=events.find(x=>x.id===t.plan.eid);if(e&&e.done!==t.done){e.done=t.done;persist(e)}}
+    saveTasks();drawTodo();renderView();if(t.done)toast('Taak afgerond');return}
+  if(ev.target.closest('[data-tddel]')){tasks=tasks.filter(x=>x!==t);gone.add(t.id);saveGone();saveTasks();if(tdOpen===t.id)tdOpen=null;drawTodo();renderView();return toast('Taak verwijderd')}
+  if(ev.target.closest('[data-tdplan]')){tdOpen=tdOpen===t.id?null:t.id;return drawTodo()}
+  if(ev.target.closest('[data-tdview]')){const e=events.find(x=>x.id===t.plan.eid);if(!e){delete t.plan;touchT(t);saveTasks();tdOpen=t.id;return drawTodo()}sel=e.date;goPage('agenda','dag');return}
+  const sl=ev.target.closest('[data-tdslot]');if(sl){const[k,s]=sl.dataset.tdslot.split('|');return tdPlan(t,k,+s)}
+  if(ev.target.closest('[data-tdgo]')){const k=li.querySelector('[data-tdd]').value,h=li.querySelector('[data-tdh]').value;if(!k||!h){toast('Kies een dag en tijd');return}const s=parse(k);const[a,b]=h.split(':').map(Number);s.setHours(a,b,0,0);return tdPlan(t,k,+s)}
+});
+$('tdDate').addEventListener('change',()=>{});
+
+// ===== Meldingen (push, 10 min vooraf) =====
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+async function pushRpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})});if(!r.ok)throw new Error(fn+' '+r.status);return r.json()}
+const b64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);const b=atob(s);return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function pushSubscribe(ask){
+  if(!pushOK())throw new Error(isIOS&&!standalone?'ios':'nosupport');
+  if(ask){const p=await Notification.requestPermission();if(p!=='granted')throw new Error('denied')}else if(Notification.permission!=='granted')return false;
+  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(!sub){const pub=await pushRpc('kal_push_pub');if(!pub)throw new Error('nokey');sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(pub)})}
+  await pushRpc('kal_push_set',{code:SYNC.code,sub:sub.toJSON(),on_:true});localStorage.setItem('dk-push','1');remSched(true);return true}
+async function pushOff(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await pushRpc('kal_push_set',{code:SYNC.code,sub:sub.toJSON(),on_:false}).catch(()=>{});await sub.unsubscribe()}}catch(e){}localStorage.setItem('dk-push','0');pushUI()}
+function pushUI(){
+  const on=localStorage.getItem('dk-push')==='1'&&pushOK()&&Notification.permission==='granted';
+  const st=$('pushSt');if(!st)return;
+  if(!pushOK())st.textContent=isIOS&&!standalone?'Op een iPhone werken meldingen alleen als je de app op je beginscherm zet (deel-knop → Zet op beginscherm) en hem van daaruit opent.':'Deze browser ondersteunt geen meldingen.';
+  else if(Notification.permission==='denied')st.textContent='Meldingen zijn geblokkeerd. Zet ze aan in de instellingen van je telefoon of browser voor Dokterskalender, en tik daarna hier op aanzetten.';
+  else st.textContent=on?'Aan op dit toestel. Je krijgt 10 minuten voor elke activiteit een melding, ook als de app dicht is.':'Krijg 10 minuten voor elke activiteit een melding, ook als de app dicht is. Zet het aan op elk toestel waar je meldingen wilt.';
+  $('pushOnBtn').hidden=on||!pushOK();$('pushTestBtn').hidden=!on;$('pushOffBtn').hidden=!on;
+  $('pushAsk').hidden=on||!pushOK()||Notification.permission!=='default'||localStorage.getItem('dk-pushask')==='nee';
+}
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-push]');if(!b)return;const a=b.dataset.push;
+  if(a==='later'){localStorage.setItem('dk-pushask','nee');return pushUI()}
+  if(a==='off'){await pushOff();return toast('Meldingen uit op dit toestel')}
+  if(a==='test'){try{const reg=await navigator.serviceWorker.ready;await reg.showNotification('▣ Testmelding',{body:'Zo ziet een herinnering eruit, 10 minuten voor je activiteit.',tag:'test',icon:'icon-192.png',badge:'icon-192.png'});toast('Testmelding verstuurd')}catch(e){toast('Testmelding lukte niet')}return}
+  if(a==='on'){b.disabled=true;try{await pushSubscribe(true);toast('Meldingen staan aan');}catch(e){const m=String(e&&e.message||e);toast(m==='ios'?'Zet de app eerst op je beginscherm en open hem daarvandaan':m==='denied'?'Je hebt geen toestemming gegeven voor meldingen':m==='nosupport'?'Deze browser ondersteunt geen meldingen':'Aanzetten lukte niet, probeer het zo opnieuw')}b.disabled=false;pushUI()}});
+// lijstje komende activiteiten voor de server (alle bronnen, ook Google)
+let pushRemSig='',pushRemT=0;
+function remItems(){const out=[],seen=new Set(),now=Date.now();for(let i=-1;i<8;i++){const k=addDays(todayK,i);let l=[];try{l=on(k)}catch(e){}for(const e of l){if(!e||!e.time||e.virtual||e.done||e.skip||e.noRem||e.type==='slaap'||e.run)continue;const x=span(e);if(!x||+x.s<now-6e4)continue;const d=key(x.s),h=hm(x.s),id=String(e.id),sk=id+d+h;if(seen.has(sk))continue;seen.add(sk);out.push({id,t:String(e.title||'Activiteit').slice(0,80),e:IC(e),d,h})}}return out.slice(0,400)}
+function remSched(force){clearTimeout(pushRemT);pushRemT=setTimeout(()=>{if(!store)return;let it;try{it=remItems()}catch(e){return}const sig=JSON.stringify(it);if(!force&&sig===pushRemSig)return;pushRemSig=sig;try{store.doc('_rem').set({items:it,at:Date.now()})}catch(e){}},force?50:2500)}
+{const _rv=renderView;renderView=function(){const r=_rv.apply(this,arguments);try{if(page!=='agenda'){$('title').firstChild.nodeValue=PAGE_T[page]||'';$('subtitle').textContent=''}}catch(e){}return r}}
+{const _r2=render;render=function(d){_r2(d);try{remSched()}catch(e){}try{if(page==='todo')drawTodo()}catch(e){}}}
+setInterval(()=>remSched(),5*6e4);
+setTimeout(()=>{pushUI();if(localStorage.getItem('dk-push')==='1')pushSubscribe(false).catch(()=>{})},2500);
+drawTodo();
 
 }
 </script>
