@@ -1013,6 +1013,30 @@ body[data-page=boodschappen] #shopPage,body[data-page=budget] #budPage{display:b
 .addbox summary{display:flex;justify-content:space-between;gap:8px}.addbox summary em{font-style:normal;color:var(--soft);font-weight:600}
 @media(max-width:600px){.bsum b{font-size:16px}.bsum .big b{font-size:24px}}
 @media(max-width:600px){.pot .padd .in[data-pamt]{width:92px}.pot .padd .wide{display:none}.pot .padd .btn{width:44px;padding:0;font-size:20px}.brow .in{width:96px}.brow span{font-size:13px}}
+
+/* budget v2 */
+.bsum{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.bsum .big .sub{text-transform:none;letter-spacing:0;font-weight:600}.bsum b.neg{color:#ff6b6b}
+.bdebt{margin-top:8px;border:1px solid #ff6b6b;background:color-mix(in srgb,#ff6b6b 10%,var(--cell));border-radius:var(--r);padding:10px 12px}
+.bdebt small{display:block;font-size:11px;color:var(--soft);font-weight:700;text-transform:uppercase;letter-spacing:.04em}.bdebt b{display:block;font-size:22px;color:#ff6b6b;margin:2px 0}.bdebt span{font-size:13px;color:var(--soft)}
+.plist{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--cell)}
+.prow{border-left:4px solid var(--c);border-bottom:1px solid var(--line);padding:0 12px 8px}
+.prow .ptop{all:unset;box-sizing:border-box;display:flex;width:100%;align-items:center;gap:10px;padding:10px 0 6px;cursor:pointer}
+.prow .ptop:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.prow .pn{flex:1;min-width:0}.prow .pn b{display:block;font-size:15px}.prow .pn small,.prow .pl small{display:block;font-size:12px;color:var(--soft);margin-top:2px}
+.prow .pl{text-align:right;font-variant-numeric:tabular-nums}.prow .pl b{font-size:17px}
+.prow.over .pl b{color:#ff6b6b}.prow.over .pbar i{background:#ff6b6b}
+.prow .pbar{margin:0}
+.prow .padd{display:flex;gap:6px;margin-top:10px}.prow .padd .in{min-height:40px;font-size:15px}.prow .padd [data-pamt]{width:100px;flex:none}.prow .padd [data-pnote]{flex:1;min-width:0}
+.ptot{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;font-size:14px;color:var(--soft)}.ptot b{color:var(--ink)}
+.brow{flex-wrap:wrap;border-bottom:1px solid var(--line);padding:6px 0}.brow>span{flex:1 1 140px}.brow>span small{display:block;font-size:12px;color:var(--soft)}
+.bctl{display:flex;align-items:flex-end;gap:6px;margin-left:auto}
+.bctl select.in{width:auto;min-height:38px;font-size:14px;padding:0 6px}
+.bctl .in[data-bamt]{width:100px;text-align:right}
+.mini{display:flex;flex-direction:column;font-size:11px;color:var(--soft);gap:2px}.mini .in{width:92px;min-height:38px;text-align:right}
+@media(max-width:600px){.brow>span{flex-basis:100%}.bctl{width:100%;margin-left:0}.bctl select.in{flex:1;min-width:0}.prow .padd [data-pamt]{width:88px}.prow .padd .wide{display:none}.prow .padd .btn{width:44px;padding:0;font-size:20px}}
+.bctl select.in{text-align:left;text-align-last:left}.ptot span:first-child{white-space:nowrap}
+@media(max-width:600px){.bctl .mini{flex:1;min-width:0}.bctl .mini .in{width:100%}.brow[data-bid] .bctl:has(.mini) select.in{flex:0 0 112px}}
 </style>
 </head>
 <body>
@@ -1145,12 +1169,13 @@ body[data-page=boodschappen] #shopPage,body[data-page=budget] #budPage{display:b
       <div class="panel page" id="budPage">
         <div class="phd budhd"><button type="button" class="ic" id="budPrev" aria-label="Vorige maand">‹</button><h3 id="budMonth">Budget</h3><button type="button" class="ic" id="budNext" aria-label="Volgende maand">›</button></div>
         <div id="budSum"></div>
-        <p class="sblbl">Potjes</p>
+        <p class="sblbl">Per potje nog te besteden</p>
         <div id="budPots"></div>
         <div id="budExp"></div>
         <details class="addbox" id="budSetInc"><summary>Inkomsten per maand</summary><div class="types" data-bp="inc"></div><div class="brows" data-bl="inc"></div><div class="bown"><input class="in" placeholder="Eigen inkomstenbron" data-bown="inc"><button class="btn" type="button" data-bownadd="inc">+</button></div></details>
         <details class="addbox" id="budSetFix"><summary>Vaste lasten per maand</summary><div class="types" data-bp="fix"></div><div class="brows" data-bl="fix"></div><div class="bown"><input class="in" placeholder="Eigen vaste last" data-bown="fix"><button class="btn" type="button" data-bownadd="fix">+</button></div></details>
         <details class="addbox" id="budSetPot"><summary>Potjes en hun budget per maand</summary><div class="types" data-bp="pot"></div><div class="brows" data-bl="pot"></div><div class="bown"><input class="in" placeholder="Eigen potje" data-bown="pot"><button class="btn" type="button" data-bownadd="pot">+</button></div></details>
+        <details class="addbox" id="budSetDebt"><summary>Schulden en rood staan</summary><p class="bnote" style="margin-top:8px">Vul per schuld in hoeveel er nog openstaat en hoeveel je aflost. De aflossing gaat af van wat je vrij kunt besteden.</p><div class="types" data-bp="debt"></div><div class="brows" data-bl="debt"></div><div class="bown"><input class="in" placeholder="Eigen schuld" data-bown="debt"><button class="btn" type="button" data-bownadd="debt">+</button></div></details>
       </div>
       <div class="panel" id="taskPanel">
         <div class="tabs2" role="tablist"><button type="button" role="tab" class="on" data-tab="t" aria-selected="true"><span id="tasksTitle">Taken</span></button><button type="button" role="tab" data-tab="n" aria-selected="false"><span id="notesTitle">Notities</span></button></div>
@@ -3059,59 +3084,83 @@ $('shopList').addEventListener('change',ev=>{if(ev.target.matches('[data-scheck]
 
 // ===== Budget =====
 const BPRE={
- inc:['Salaris','Coschapvergoeding','Studiefinanciering','Bijbaan','Zorgtoeslag','Huurtoeslag','Bijdrage ouders','Overig inkomen'],
- fix:['Huur','Zorgverzekering','Eigen risico','Energie','Water','Internet','Telefoon','Gemeentelijke belastingen','Inboedel- en aansprakelijkheid','Streaming en abonnementen','OV-abonnement','Sportschool','Studieschuld','Collegegeld','Lidmaatschappen','Sparen'],
- pot:['Boodschappen','Kleding','Persoonlijke verzorging','Uit eten en afhalen','Uitgaan','Vervoer en benzine','Studieboeken en materiaal','Cadeaus','Hobby en sport','Huishouden','Gezondheid','Vakantie','Onvoorzien']};
+ inc:['Salaris','Coschapvergoeding','Studiefinanciering','Bijbaan','Zorgtoeslag','Huurtoeslag','Bijdrage ouders','Vakantiegeld','Overig inkomen'],
+ fix:['Huur','Zorgverzekering','Eigen risico','Energie','Water','Internet','Telefoon','Gemeentelijke belastingen','Waterschapsbelasting','Inboedel- en aansprakelijkheid','Streaming en abonnementen','OV-abonnement','Sportschool','Collegegeld','Lidmaatschappen','Sparen'],
+ pot:['Boodschappen','Kleding','Persoonlijke verzorging','Kapper','Uit eten en afhalen','Uitgaan','Vervoer en benzine','Studieboeken en materiaal','Cadeaus','Hobby en sport','Huishouden','Gezondheid','Vakantie','Onvoorzien'],
+ debt:['Rood staan (betaalrekening)','Creditcard','Studieschuld (DUO)','Persoonlijke lening','Achteraf betalen','Achterstallige rekeningen','Geleend van familie of vrienden','Belastingdienst']};
+const FREQ=[['w','per week',52/12],['2w','per 2 weken',26/12],['4w','per 4 weken',13/12],['m','per maand',1],['2m','per 2 maanden',1/2],['3m','per kwartaal',1/3],['6m','per half jaar',1/6],['y','per jaar',1/12]];
+const FF=Object.fromEntries(FREQ.map(f=>[f[0],f]));
+const fq=x=>FF[x&&x.freq]||FF.m;
 const POTC=['#6dff8c','#4fd8ff','#ffb020','#b48cff','#ff6b6b','#ff9ad5','#5fb3ff','#ffd166','#9ad7ff','#9a9a9a'];
-let bud=(()=>{try{return JSON.parse(localStorage.getItem('dk-budget')||'null')}catch(e){return null}})()||{u:0,inc:[],fix:[],pots:[],exp:[]};
-['inc','fix','pots','exp'].forEach(k=>{if(!Array.isArray(bud[k]))bud[k]=[]});
-let budYM=null;
+let bud=(()=>{try{return JSON.parse(localStorage.getItem('dk-budget')||'null')}catch(e){return null}})()||{u:0};
+function budFix(){['inc','fix','pots','exp','debt'].forEach(k=>{if(!Array.isArray(bud[k]))bud[k]=[]})}budFix();
+let budYM=null;const budOpen=new Set();
 function saveBud(){bud.u=Date.now();localStorage.setItem('dk-budget',JSON.stringify(bud));if(store)try{store.doc('_budget').set({budget:bud})}catch(e){}}
-function parseAmt(s){s=String(s||'').replace(/[€\s]/g,'');if(!s)return 0;if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');const n=parseFloat(s);return isFinite(n)?Math.round(n*100)/100:0}
+function parseAmt(s){s=String(s||'').replace(/[€\s]/g,'');if(!s)return 0;if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');const n=parseFloat(s);return isFinite(n)?Math.round(Math.abs(n)*100)/100:0}
 const fmtE=n=>(+n||0).toLocaleString('nl-NL',{style:'currency',currency:'EUR'});
 const fmtIn=n=>n?(+n).toLocaleString('nl-NL',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2}):'';
 const ymNow=()=>key(new Date()).slice(0,7);
 const sumA=a=>a.reduce((t,x)=>t+(+x.amt||0),0);
+const mAmt=x=>(+x.amt||0)*fq(x)[2];
+const sumM=a=>a.reduce((t,x)=>t+mAmt(x),0);
+const mPay=d=>(+d.pay||0)*fq(d)[2];
 const expOf=ym=>bud.exp.filter(x=>(x.date||'').slice(0,7)===ym);
 const potSpent=(p,ym)=>sumA(expOf(ym).filter(x=>x.pot===p.id));
-const potLeft=(p,ym)=>(+p.amt||0)-potSpent(p,ym);
+const potLeft=(p,ym)=>mAmt(p)-potSpent(p,ym);
 const listKey=t=>t==='pot'?'pots':t;
+const freqSel=(x,attr)=>`<select class="in" ${attr} aria-label="Hoe vaak">${FREQ.map(f=>`<option value="${f[0]}"${fq(x)[0]===f[0]?' selected':''}>${f[1]}</option>`).join('')}</select>`;
 function daysLeftIn(ym){const now=new Date(),[y,m]=ym.split('-').map(Number);if(ym!==ymNow())return ym>ymNow()?new Date(y,m,0).getDate():0;return new Date(y,m,0).getDate()-now.getDate()+1}
 function drawBud(){
   if(!$('budPage'))return;const ym=budYM||ymNow(),[y,m]=ym.split('-').map(Number),cur=ym===ymNow();
   $('budMonth').textContent=`${MONTHS[m-1]} ${y}`;
-  const inc=sumA(bud.inc),fix=sumA(bud.fix),free=inc-fix,potTot=sumA(bud.pots),spent=sumA(expOf(ym)),left=free-spent,dl=daysLeftIn(ym),unal=free-potTot;
-  if(!bud.inc.length&&!bud.fix.length&&!bud.pots.length){$('budSum').innerHTML='<p class="budempty">Begin onderaan: vul je inkomsten en vaste lasten in en kies je potjes. Daarna zie je hier per potje hoeveel je nog mag uitgeven.</p>';$('budSetInc').open=true}
-  else $('budSum').innerHTML=`<div class="bsum"><div class="big">${ringSVG(free>0?Math.min(1,spent/free):0,left<0?'#ff6b6b':'#6dff8c',54,6)}<span><small>Nog over ${cur?'deze maand':'in '+MONTHS[m-1]}</small><b>${fmtE(left)}</b>${cur&&dl>0&&left>0?`<small style="text-transform:none;letter-spacing:0">≈ ${fmtE(left/dl)} per dag · nog ${dl} ${dl===1?'dag':'dagen'}</small>`:''}</span></div>
-    <div><small>Inkomsten</small><b>${fmtE(inc)}</b></div><div><small>Vaste lasten</small><b>${fmtE(fix)}</b></div><div><small>Uitgegeven</small><b>${fmtE(spent)}</b></div></div>
-    <p class="bnote${unal<0?' warn':''}">${unal<0?`Je potjes zijn samen ${fmtE(-unal)} meer dan je na vaste lasten overhoudt (${fmtE(free)}).`:unal>0?`Vrij te besteden na vaste lasten: ${fmtE(free)}. Nog niet over potjes verdeeld: ${fmtE(unal)}.`:`Vrij te besteden na vaste lasten: ${fmtE(free)}, helemaal verdeeld over je potjes.`}</p>`;
-  $('budPots').innerHTML=bud.pots.length?bud.pots.map((p,i)=>{const s=potSpent(p,ym),a=+p.amt||0,l=a-s,c=POTC[i%POTC.length];return`<div class="pot${l<0?' over':''}" data-pid="${p.id}" style="--c:${c}"><div class="ph">${ringSVG(a?s/a:0,l<0?'#ff6b6b':c,40,4,`<text x="20" y="24" text-anchor="middle" font-size="10" fill="currentColor">${a?Math.round(s/a*100):0}%</text>`)}<div class="t"><b>${esc(p.name)}</b><small>${fmtE(s)} van ${fmtE(a)}${cur&&dl>0&&l>0?` · ≈ ${fmtE(l/dl)} per dag`:''}</small></div><div class="left"><b>${fmtE(Math.abs(l))}</b><small style="display:block;font-size:11px;color:var(--soft)">${l<0?'te veel':'nog over'}</small></div></div>
-    <div class="padd"><input class="in" data-pamt inputmode="decimal" placeholder="€" aria-label="Bedrag uitgegeven aan ${esc(p.name)}"><input class="in" data-pnote placeholder="Waaraan?" maxlength="60"><button class="btn" type="button" data-padd aria-label="Uitgave toevoegen">+<span class="wide"> Uitgave</span></button></div></div>`}).join(''):'<p class="budempty">Nog geen potjes. Kies ze onderaan bij Potjes.</p>';
+  const inc=sumM(bud.inc),fix=sumM(bud.fix),pay=bud.debt.reduce((t,d)=>t+mPay(d),0),owed=bud.debt.reduce((t,d)=>t+(+d.owed||0),0),free=inc-fix-pay,potTot=sumM(bud.pots),spent=sumA(expOf(ym)),left=free-spent,dl=daysLeftIn(ym),unal=free-potTot;
+  const empty=!bud.inc.length&&!bud.fix.length&&!bud.pots.length&&!bud.debt.length;
+  if(empty){$('budSum').innerHTML='<p class="budempty">Begin onderaan: vul je inkomsten, vaste lasten en eventuele schulden in en kies je potjes. Daarna zie je hier per potje hoeveel je nog mag uitgeven.</p>';$('budSetInc').open=true}
+  else{
+    let debtHTML='';
+    if(bud.debt.length){let eta='';if(owed>0&&pay>0){const n=Math.ceil(owed/pay),d=new Date(y,m-1+n,1);eta=`schuldenvrij over ca. ${n} ${n===1?'maand':'maanden'} (${MONTHS[d.getMonth()]} ${d.getFullYear()})`}else if(owed>0)eta='nog geen aflossing ingesteld';else eta='alles afgelost';
+      debtHTML=`<div class="bdebt"><small>Schulden en rood staan</small><b>${fmtE(owed)}</b><span>${pay?`Aflossing ${fmtE(pay)} per maand · `:''}${eta}</span></div>`}
+    $('budSum').innerHTML=`<div class="bsum"><div class="big">${ringSVG(free>0?Math.min(1,spent/free):0,left<0?'#ff6b6b':'#6dff8c',54,6)}<span><small>${left<0?'Te veel uitgegeven':'Nog over'} ${cur?'deze maand':'in '+MONTHS[m-1]}</small><b class="${left<0?'neg':''}">${fmtE(Math.abs(left))}</b>${cur&&dl>0&&left>0?`<small class="sub">≈ ${fmtE(left/dl)} per dag · nog ${dl} ${dl===1?'dag':'dagen'}</small>`:''}</span></div>
+      <div><small>Inkomsten</small><b>${fmtE(inc)}</b></div><div><small>Vaste lasten</small><b>${fmtE(fix)}</b></div>${bud.debt.length?`<div><small>Aflossing</small><b>${fmtE(pay)}</b></div>`:''}<div><small>Uitgegeven</small><b>${fmtE(spent)}</b></div></div>${debtHTML}
+      <p class="bnote${unal<0?' warn':''}">${unal<-0.005?`Je potjes zijn samen ${fmtE(-unal)} meer dan je na vaste lasten${pay?' en aflossing':''} overhoudt (${fmtE(free)}).`:unal>0.005?`Vrij te besteden na vaste lasten${pay?' en aflossing':''}: ${fmtE(free)}. Nog niet over potjes verdeeld: ${fmtE(unal)}.`:`Vrij te besteden: ${fmtE(free)}, helemaal verdeeld over je potjes.`}</p>`;
+  }
+  // overzicht per potje
+  const pl=bud.pots.map((p,i)=>({p,i,a:mAmt(p),s:potSpent(p,ym)}));
+  const tA=pl.reduce((t,x)=>t+x.a,0),tS=pl.reduce((t,x)=>t+x.s,0);
+  $('budPots').innerHTML=pl.length?`<div class="plist">${pl.map(({p,i,a,s})=>{const l=a-s,c=POTC[i%POTC.length],op=budOpen.has(p.id),pct=a?Math.min(100,Math.round(s/a*100)):s?100:0;
+    return`<div class="prow${l<0?' over':''}${op?' open':''}" data-pid="${p.id}" style="--c:${c}"><button type="button" class="ptop" data-ptog aria-expanded="${op}"><span class="pn"><b>${esc(p.name)}</b><small>${fmtE(s)} van ${fmtE(a)}${fq(p)[0]!=='m'?` (${fmtE(+p.amt||0)} ${fq(p)[1]})`:''}</small></span><span class="pl"><b>${fmtE(Math.abs(l))}</b><small>${l<0?'te veel':cur&&dl>0&&l>0?`≈ ${fmtE(l/dl)}/dag`:'nog over'}</small></span></button><div class="pbar"><i style="width:${pct}%"></i></div>
+      ${op?`<div class="padd"><input class="in" data-pamt inputmode="decimal" placeholder="€" aria-label="Bedrag uitgegeven aan ${esc(p.name)}"><input class="in" data-pnote placeholder="Waaraan?" maxlength="60"><button class="btn primary" type="button" data-padd aria-label="Uitgave toevoegen">+<span class="wide"> Uitgave</span></button></div>`:''}</div>`}).join('')}
+    <div class="ptot"><span>Alle potjes</span><span>nog <b>${fmtE(tA-tS)}</b> van ${fmtE(tA)}</span></div></div><p class="bnote">Tik op een potje om een uitgave toe te voegen.</p>`:'<p class="budempty">Nog geen potjes. Kies ze onderaan bij Potjes.</p>';
   const ex=expOf(ym).slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
   $('budExp').innerHTML=ex.length?`<p class="sblbl">Uitgaven ${cur?'deze maand':'in '+MONTHS[m-1]} · ${ex.length}</p><ul class="bexp">${ex.map(x=>{const p=bud.pots.find(q=>q.id===x.pot);return`<li><span class="d">${+x.date.slice(8)} ${MONTHS[+x.date.slice(5,7)-1].slice(0,3)}</span><span class="n">${esc(p?p.name:'Zonder potje')}${x.note?`<small>${esc(x.note)}</small>`:''}</span><span class="a">${fmtE(x.amt)}</span><button type="button" data-xdel="${x.id}" aria-label="Uitgave verwijderen">×</button></li>`}).join('')}</ul>`:'';
-  ['inc','fix','pot'].forEach(t=>{const L=bud[listKey(t)],box=$('budPage').querySelector(`[data-bp="${t}"]`),rows=$('budPage').querySelector(`[data-bl="${t}"]`);const col=t==='inc'?'#6dff8c':t==='fix'?'#ff6b6b':'#4fd8ff';
-    box.innerHTML=BPRE[t].map(n=>`<button type="button" data-bpre="${esc(n)}" class="${L.some(x=>sNorm(x.name)===sNorm(n))?'on':''}" style="--c:${col}">${esc(n)}</button>`).join('');
-    rows.innerHTML=L.map(x=>`<div class="brow" data-bid="${x.id}"><span>${esc(x.name)}</span><input class="in" data-bamt inputmode="decimal" placeholder="€ per maand" value="${fmtIn(x.amt)}" aria-label="${esc(x.name)} per maand"><button type="button" data-bdel aria-label="Verwijderen">×</button></div>`).join('')+(L.length?`<div class="btot"><span>Totaal</span><span>${fmtE(sumA(L))}</span></div>`:'');
-    const sm=$(t==='inc'?'budSetInc':t==='fix'?'budSetFix':'budSetPot').querySelector('summary');sm.innerHTML=`${t==='inc'?'Inkomsten per maand':t==='fix'?'Vaste lasten per maand':'Potjes en hun budget per maand'}<em>${fmtE(sumA(L))}</em>`});
+  const TT={inc:['budSetInc','Inkomsten','#6dff8c'],fix:['budSetFix','Vaste lasten','#ff6b6b'],pot:['budSetPot','Potjes en hun budget','#4fd8ff'],debt:['budSetDebt','Schulden en rood staan','#ffb020']};
+  ['inc','fix','pot','debt'].forEach(t=>{const L=bud[listKey(t)],box=$('budPage').querySelector(`[data-bp="${t}"]`),rows=$('budPage').querySelector(`[data-bl="${t}"]`);if(!box)return;
+    box.innerHTML=BPRE[t].map(n=>`<button type="button" data-bpre="${esc(n)}" class="${L.some(x=>sNorm(x.name)===sNorm(n))?'on':''}" style="--c:${TT[t][2]}">${esc(n)}</button>`).join('');
+    if(t==='debt'){rows.innerHTML=L.map(d=>{const n=d.owed>0&&mPay(d)>0?Math.ceil(d.owed/mPay(d)):0;return`<div class="brow" data-bid="${d.id}"><span>${esc(d.name)}<small>${n?`over ca. ${n} ${n===1?'maand':'maanden'} afgelost`:d.owed>0?'vul een aflossing in':''}</small></span><div class="bctl"><label class="mini">Openstaand<input class="in" data-dowed inputmode="decimal" placeholder="€" value="${fmtIn(d.owed)}"></label><label class="mini">Aflossing<input class="in" data-damt inputmode="decimal" placeholder="€" value="${fmtIn(d.pay)}"></label>${freqSel(d,'data-bfreq')}<button type="button" data-bdel aria-label="Verwijderen">×</button></div></div>`}).join('')+(L.length?`<div class="btot"><span>Totaal openstaand</span><span>${fmtE(L.reduce((t,d)=>t+(+d.owed||0),0))}</span></div>`:'')}
+    else rows.innerHTML=L.map(x=>`<div class="brow" data-bid="${x.id}"><span>${esc(x.name)}${fq(x)[0]!=='m'&&x.amt?`<small>≈ ${fmtE(mAmt(x))} per maand</small>`:''}</span><div class="bctl">${freqSel(x,'data-bfreq')}<input class="in" data-bamt inputmode="decimal" placeholder="€" value="${fmtIn(x.amt)}" aria-label="${esc(x.name)} bedrag"><button type="button" data-bdel aria-label="Verwijderen">×</button></div></div>`).join('')+(L.length?`<div class="btot"><span>Totaal per maand</span><span>${fmtE(sumM(L))}</span></div>`:'');
+    const sm=$(TT[t][0]).querySelector('summary');sm.innerHTML=`${TT[t][1]}<em>${t==='debt'?fmtE(L.reduce((s,d)=>s+(+d.owed||0),0)):fmtE(sumM(L))+' p/m'}</em>`});
 }
-function budAddRow(t,n){const L=bud[listKey(t)];n=String(n).trim().slice(0,40);if(!n)return null;let x=L.find(y=>sNorm(y.name)===sNorm(n));if(!x){x={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),name:n.charAt(0).toUpperCase()+n.slice(1),amt:0};L.push(x);saveBud()}drawBud();const inp=$('budPage').querySelector(`[data-bid="${x.id}"] [data-bamt]`);if(inp)inp.focus();return x}
+function budAddRow(t,n){const L=bud[listKey(t)];n=String(n).trim().slice(0,40);if(!n)return null;let x=L.find(y=>sNorm(y.name)===sNorm(n));if(!x){x={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),name:n.charAt(0).toUpperCase()+n.slice(1),freq:'m'};if(t==='debt'){x.owed=0;x.pay=0}else x.amt=0;L.push(x);saveBud()}drawBud();const inp=$('budPage').querySelector(`[data-bid="${x.id}"] ${t==='debt'?'[data-dowed]':'[data-bamt]'}`);if(inp)inp.focus();return x}
 $('budPrev').addEventListener('click',()=>{const [y,m]=(budYM||ymNow()).split('-').map(Number),d=new Date(y,m-2,1);budYM=key(d).slice(0,7);drawBud()});
 $('budNext').addEventListener('click',()=>{const [y,m]=(budYM||ymNow()).split('-').map(Number),d=new Date(y,m,1);budYM=key(d).slice(0,7);drawBud()});
+const allRows=()=>[...bud.inc,...bud.fix,...bud.pots,...bud.debt];
 $('budPage').addEventListener('click',ev=>{
-  const pre=ev.target.closest('[data-bpre]');if(pre){const t=pre.parentElement.dataset.bp,L=bud[listKey(t)],ex=L.find(y=>sNorm(y.name)===sNorm(pre.dataset.bpre));if(ex){const inp=$('budPage').querySelector(`[data-bid="${ex.id}"] [data-bamt]`);inp&&inp.focus();return}budAddRow(t,pre.dataset.bpre);return}
+  const pre=ev.target.closest('[data-bpre]');if(pre){const t=pre.parentElement.dataset.bp,L=bud[listKey(t)],ex=L.find(y=>sNorm(y.name)===sNorm(pre.dataset.bpre));if(ex){const inp=$('budPage').querySelector(`[data-bid="${ex.id}"] input`);inp&&inp.focus();return}budAddRow(t,pre.dataset.bpre);return}
   const own=ev.target.closest('[data-bownadd]');if(own){const t=own.dataset.bownadd,i=$('budPage').querySelector(`[data-bown="${t}"]`);if(!i.value.trim()){i.focus();return}budAddRow(t,i.value);i.value='';return}
-  const del=ev.target.closest('[data-bdel]');if(del){const id=del.closest('[data-bid]').dataset.bid;['inc','fix','pots'].forEach(k=>bud[k]=bud[k].filter(x=>x.id!==id));saveBud();drawBud();return}
+  const del=ev.target.closest('[data-bdel]');if(del){const id=del.closest('[data-bid]').dataset.bid;['inc','fix','pots','debt'].forEach(k=>bud[k]=bud[k].filter(x=>x.id!==id));saveBud();drawBud();return}
   const xd=ev.target.closest('[data-xdel]');if(xd){const x=bud.exp.find(y=>y.id===xd.dataset.xdel);bud.exp=bud.exp.filter(y=>y!==x);saveBud();drawBud();return toast(`Uitgave van ${fmtE(x?x.amt:0)} verwijderd`)}
+  const tg=ev.target.closest('[data-ptog]');if(tg){const id=tg.closest('[data-pid]').dataset.pid;const was=budOpen.has(id);budOpen.clear();if(!was)budOpen.add(id);drawBud();if(!was){const i=$('budPage').querySelector(`[data-pid="${id}"] [data-pamt]`);i&&i.focus()}return}
   const pa=ev.target.closest('[data-padd]');if(pa){const card=pa.closest('[data-pid]'),p=bud.pots.find(x=>x.id===card.dataset.pid),ai=card.querySelector('[data-pamt]'),a=parseAmt(ai.value);if(!(a>0)){toast('Vul een bedrag in');ai.focus();return}
-    const ym=budYM||ymNow(),date=ym===ymNow()?key(new Date()):ym+'-01';bud.exp.push({id:'x'+Date.now().toString(36),pot:p.id,amt:a,note:card.querySelector('[data-pnote]').value.trim().slice(0,60),date});saveBud();drawBud();{const l=potLeft(p,ym);toast(l<0?`${fmtE(a)} bij ${p.name} · ${fmtE(-l)} boven budget`:`${fmtE(a)} bij ${p.name} · nog ${fmtE(l)} over`)}}
+    const ym=budYM||ymNow(),date=ym===ymNow()?key(new Date()):ym+'-01';bud.exp.push({id:'x'+Date.now().toString(36),pot:p.id,amt:a,note:card.querySelector('[data-pnote]').value.trim().slice(0,60),date});budOpen.clear();saveBud();drawBud();{const l=potLeft(p,ym);toast(l<0?`${fmtE(a)} bij ${p.name} · ${fmtE(-l)} boven budget`:`${fmtE(a)} bij ${p.name} · nog ${fmtE(l)} over`)}}
 });
-$('budPage').addEventListener('change',ev=>{const i=ev.target.closest('[data-bamt]');if(!i)return;const id=i.closest('[data-bid]').dataset.bid;const x=[...bud.inc,...bud.fix,...bud.pots].find(y=>y.id===id);if(!x)return;x.amt=parseAmt(i.value);saveBud();drawBud()});
-$('budPage').addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;const t=ev.target;if(t.matches('[data-bown]')){ev.preventDefault();$('budPage').querySelector(`[data-bownadd="${t.dataset.bown}"]`).click()}else if(t.matches('[data-pamt],[data-pnote]')){ev.preventDefault();t.closest('[data-pid]').querySelector('[data-padd]').click()}else if(t.matches('[data-bamt]'))t.blur()});
+$('budPage').addEventListener('change',ev=>{const r=ev.target.closest('[data-bid]');if(!r)return;const x=allRows().find(y=>y.id===r.dataset.bid);if(!x)return;const t=ev.target;
+  if(t.matches('[data-bfreq]'))x.freq=t.value;else if(t.matches('[data-bamt]'))x.amt=parseAmt(t.value);else if(t.matches('[data-dowed]'))x.owed=parseAmt(t.value);else if(t.matches('[data-damt]'))x.pay=parseAmt(t.value);else return;saveBud();drawBud()});
+$('budPage').addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;const t=ev.target;if(t.matches('[data-bown]')){ev.preventDefault();$('budPage').querySelector(`[data-bownadd="${t.dataset.bown}"]`).click()}else if(t.matches('[data-pamt],[data-pnote]')){ev.preventDefault();t.closest('[data-pid]').querySelector('[data-padd]').click()}else if(t.matches('[data-bamt],[data-dowed],[data-damt]'))t.blur()});
 function mergeShopBud(all){
   const sb=all.find(v=>v&&(v._doc==='_shop'||(v.shop&&!v.date))),r=sb&&sb.shop;
   if(r&&Array.isArray(r.items)&&(r.u||0)>(shop.u||0)){shop=r;localStorage.setItem('dk-shop',JSON.stringify(shop));drawShop()}else if(shop.u&&(!r||(r.u||0)<shop.u))try{store.doc('_shop').set({shop})}catch(e){}
   const bb=all.find(v=>v&&(v._doc==='_budget'||(v.budget&&!v.date))),q=bb&&bb.budget;
-  if(q&&(q.u||0)>(bud.u||0)){bud=q;['inc','fix','pots','exp'].forEach(k=>{if(!Array.isArray(bud[k]))bud[k]=[]});localStorage.setItem('dk-budget',JSON.stringify(bud));drawBud()}else if(bud.u&&(!q||(q.u||0)<bud.u))try{store.doc('_budget').set({budget:bud})}catch(e){}
+  if(q&&(q.u||0)>(bud.u||0)){bud=q;budFix();localStorage.setItem('dk-budget',JSON.stringify(bud));drawBud()}else if(bud.u&&(!q||(q.u||0)<bud.u))try{store.doc('_budget').set({budget:bud})}catch(e){}
 }
 window.__mergeShopBud=mergeShopBud;
 drawShop();drawBud();
