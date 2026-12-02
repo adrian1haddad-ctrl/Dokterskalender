@@ -1068,118 +1068,30 @@ body[data-page=taken] #taskPanel .tabs2,body[data-page=taken] #paneT{display:non
 
 .dayrow-below{margin-top:16px}
 
-/* ===== warmere kleuren en beter leesbare tekst ===== */
-:root[data-skin=terminal]{--bg:#1c1e26;--card:#262a35;--cell:#2d3240;--ink:#f5f3ee;--soft:#b9bcc8;--line:#3d4252;--other:#21242d;--night:#232733;
-  --acc:#5fd4c0;--accInk:#0f2925;--warn:#ff8a7a;--k1:#5fd4c0;--k2:#ffc46b;--k3:#ff8a7a;--k4:#b9a3ff;--k5:#7cc4ff}
+/* ===== beter leesbare tekst (groter en dikker) ===== */
 body{font-size:17px;font-weight:700}
 :root[data-skin=terminal] input,:root[data-skin=terminal] select,:root[data-skin=terminal] textarea,:root[data-skin=terminal] button{font-weight:800}
-:root[data-skin=terminal] h1{color:var(--ink)}
-.hello{color:var(--k1)!important;font-size:15px}
+.hello{font-size:15px}
 .btn{font-size:16px}
-:root[data-skin=terminal] .btn.primary,:root[data-skin=terminal] .fab{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--accInk)!important;box-shadow:0 6px 18px rgba(0,0,0,.3)!important}
-.seclbl,.sblbl{color:var(--k2)!important;font-size:13.5px!important}
-.page .phd h3,.panel h3{color:var(--k1)}
+.seclbl,.sblbl{font-size:13.5px!important}
 .ev b,.ev .t b{font-size:17px}
-.ev small,.ev .meta{font-size:14px;color:var(--soft)}
+.ev small,.ev .meta{font-size:14px}
 .blk b{font-size:15px}.blk small{font-size:13px}.blk[data-big="1"] b{font-size:16px}.blk[data-big="1"] small{font-size:14px}
-.hours div{font-size:13px;color:var(--soft)}
+.hours div{font-size:13px}
 .in{font-size:17px}
 .types button{font-size:14.5px;min-height:38px}
 .shopul li .nm,.tdrow .tx{font-size:16.5px}.tdrow .tx small,.shopul li small,.prow .pn small,.prow .pl small,.brow>span small{font-size:13.5px}
 .prow .pn b{font-size:16.5px}.brow span{font-size:15px}
 .cocard .ch b{font-size:17px}.cocard .ch small{font-size:13.5px}
 .nav button[data-go]{font-size:16.5px;font-weight:800}
-.nav .navl{color:var(--k2)}
 .nav button[data-go] span{font-size:17px}
-.nav button[data-go="agenda"] span{color:var(--k1)}
-.nav button[data-go="coschappen"] span,.nav button[data-go="tentamens"] span{color:var(--k4)}
-.nav button[data-go="boodschappen"] span,.nav button[data-go="budget"] span{color:var(--k2)}
-.nav button[data-go="vandaag"] span,.nav button[data-go="todo"] span,.nav button[data-go="taken"] span{color:var(--k5)}
-.nav button[data-go].on{box-shadow:inset 3px 0 0 var(--acc)}.nav button[data-go].on span{color:var(--acc)}
-.nav{background:#232733}
-.panel{border-top:3px solid color-mix(in srgb,var(--acc) 55%,var(--line))}
-#budPage.panel{border-top-color:color-mix(in srgb,var(--k2) 60%,var(--line))}
-#shopPage.panel{border-top-color:color-mix(in srgb,#6dff8c 50%,var(--line))}
-#todoPage.panel{border-top-color:color-mix(in srgb,var(--k5) 60%,var(--line))}
-#coPage.panel,#exPage.panel{border-top-color:color-mix(in srgb,var(--k4) 60%,var(--line))}
-.pair{border-color:var(--k1);background:color-mix(in srgb,var(--k1) 7%,transparent)}
-.pushask{border-color:var(--k5);background:color-mix(in srgb,var(--k5) 7%,transparent)}
 .toast{font-size:15px}
-.nowline,.nowline::before{background:var(--warn)}
-.tdrow .tx .pr,.tdgrp.late>b{color:var(--k3)}
 @media(max-width:600px){
   body{font-size:16.5px}
   #addBtn{display:inline-flex!important;align-items:center;flex:none}
   .search{flex:1 1 auto!important;min-width:0}
   .ev b,.ev .t b{font-size:16.5px}
 }
-
-/* ===== donker en fel: blauw en rood ===== */
-:root[data-skin=terminal]{--bg:#070a10;--card:#0e131d;--cell:#131a27;--ink:#ffffff;--soft:#c6d2e6;--line:#232e42;--other:#0b0f17;--night:#0f1522;
-  --acc:#3d9bff;--accInk:#ffffff;--warn:#ff3b5c;--k1:#3d9bff;--k2:#ff4d6a;--k3:#ff3b5c;--k4:#7f9cff;--k5:#46c2ff}
-body{background:var(--bg)}
-.hello{color:var(--k1)!important}
-:root[data-skin=terminal] .btn.primary,:root[data-skin=terminal] .fab{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
-.btn{background:var(--cell);color:var(--ink)}
-.seclbl,.sblbl{color:var(--k2)!important}
-.page .phd h3,.panel h3{color:var(--k1)}
-.panel{background:var(--card);border-top:3px solid var(--acc)}
-#budPage.panel,#exPage.panel{border-top-color:var(--k2)}
-#shopPage.panel,#todoPage.panel,#coPage.panel{border-top-color:var(--k1)}
-.blk{background:color-mix(in srgb,var(--c) 16%,#0c111b)!important}
-.blk b{color:#fff!important}.blk small{color:#d6e0f0!important}
-.ev .tx b,.ev b{color:#fff}.ev small{color:var(--soft)}
-.hours div{color:#aebcd4}
-.col{background:repeating-linear-gradient(var(--cell) 0 calc(var(--hp,36px) - 1px),var(--line) calc(var(--hp,36px) - 1px) var(--hp,36px))}
-.col.today{background:repeating-linear-gradient(color-mix(in srgb,var(--acc) 6%,var(--cell)) 0 calc(var(--hp,36px) - 1px),var(--line) calc(var(--hp,36px) - 1px) var(--hp,36px))}
-.in{background:#0b1019;color:#fff;border-color:#2a3650}
-.in::placeholder{color:#7f8ca3}
-.types button{background:#0b1019;color:#fff;border-color:#2a3650}
-.types button.on{background:color-mix(in srgb,var(--c) 28%,#0b1019);border-color:var(--c)}
-.nav{background:#0b0f18}
-.nav .navl{color:var(--k2)}
-.nav button[data-go="agenda"] span,.nav button[data-go="vandaag"] span,.nav button[data-go="todo"] span,.nav button[data-go="taken"] span{color:var(--k1)}
-.nav button[data-go="coschappen"] span,.nav button[data-go="tentamens"] span{color:var(--k4)}
-.nav button[data-go="boodschappen"] span,.nav button[data-go="budget"] span{color:var(--k2)}
-.pair{border-color:var(--k1);background:color-mix(in srgb,var(--k1) 8%,var(--bg))}
-.pushask{border-color:var(--k2);background:color-mix(in srgb,var(--k2) 8%,var(--bg))}
-.toast{background:#fff;color:#070a10}
-.cocard,.prow,.plist,.bsum div,.pushbox{background:var(--cell)}
-.pot,.bdebt{background:color-mix(in srgb,var(--k3) 10%,var(--cell))}
-.tdgrp.late>b,.tdrow .tx .pr,.prow.over .pl b,.bsum b.neg{color:var(--k3)!important}
-
-:root[data-skin=terminal] body,html{background:#070a10!important;background-image:none!important}
-.toets b{color:#ff4d6a}
-
-/* ===== donker met alle felle kleuren ===== */
-:root[data-skin=terminal]{--k1:#3d9bff;--k2:#ffc145;--k3:#ff4d6a;--k4:#b388ff;--k5:#3ddc84;--k6:#ff6ec7;--k7:#2ee6d6}
-.hello{color:var(--k5)!important}
-.seclbl,.sblbl{color:var(--k2)!important}
-.nav .navl{color:var(--k2)}
-.nav button[data-go="agenda"] span{color:var(--k1)}
-.nav button[data-go="coschappen"] span{color:var(--k7)}
-.nav button[data-go="tentamens"] span{color:var(--k3)}
-.nav button[data-go="boodschappen"] span{color:var(--k5)}
-.nav button[data-go="budget"] span{color:var(--k2)}
-.nav button[data-go="vandaag"] span{color:var(--k6)}
-.nav button[data-go="todo"] span{color:var(--k4)}
-.nav button[data-go="taken"] span{color:var(--k2)}
-.nav button[data-go="instellingen"] span,.nav button[data-go="gegevens"] span{color:#c6d2e6}
-.panel{border-top:3px solid var(--k1)}
-#coPage.panel{border-top-color:var(--k7)}#coPage h3{color:var(--k7)}
-#exPage.panel{border-top-color:var(--k3)}#exPage h3{color:var(--k3)}
-#shopPage.panel{border-top-color:var(--k5)}#shopPage h3{color:var(--k5)}
-#budPage.panel{border-top-color:var(--k2)}#budMonth{color:var(--k2)!important}
-#todoPage.panel{border-top-color:var(--k4)}#todoPage h3{color:var(--k4)}
-#taskPanel.panel{border-top-color:var(--k2)}
-#dash.panel{border-top-color:var(--k6)}
-.pair{border-color:var(--k5);background:color-mix(in srgb,var(--k5) 7%,var(--bg))}
-.pushask{border-color:var(--k4);background:color-mix(in srgb,var(--k4) 8%,var(--bg))}
-.pot,.bdebt{background:var(--cell)}.bdebt{background:color-mix(in srgb,var(--k3) 10%,var(--cell))}
-.shopcats button.on{color:#fff}
-
-.blk{background:color-mix(in srgb,var(--ac,var(--c)) 24%,#0b1019)!important;border-left:4px solid var(--ac,var(--c))!important}.blk small{color:color-mix(in srgb,var(--ac,var(--c)) 45%,#ffffff)!important}
-.blk b{color:#fff!important}
 </style>
 </head>
 <body>
@@ -1491,7 +1403,7 @@ body{background:var(--bg)}
     <p class="sblbl">Hoe lang duurt het</p><div class="types" id="tdqMin"></div>
     <p class="sblbl">Wanneer moet het af</p><div class="types" id="tdqDue"></div><input class="in" type="date" id="tdqDate" hidden aria-label="Kies een datum" style="margin-top:8px;max-width:220px">
     <p class="sblbl">Soort</p><div class="types" id="tdqCat"></div>
-    <div class="types" style="margin-top:10px"><button type="button" id="tdqPrio" style="--c:#ff8a7a">! Belangrijk</button></div>
+    <div class="types" style="margin-top:10px"><button type="button" id="tdqPrio" style="--c:#ff6b6b">! Belangrijk</button></div>
     <button class="btn primary" type="submit" style="width:100%;margin-top:16px">Zet op je to-do</button>
   </form>
 </div></div>
@@ -1618,7 +1530,7 @@ setInterval(()=>{const t=Date.now();document.querySelectorAll('.dring[data-s]').
 const dayList=k=>on(k).filter(e=>e.time&&!e.virtual&&!e.yearly);
 function dayProg(k){const l=dayList(k);return{n:l.length,d:l.filter(e=>e.done).length}}
 const ACC_L=['workout','douchen','koken','eten','hardlopen','wandelen','meditatie'],ACC_O=['gamen','film','sociaal','lezen','muziek'];
-function accentOf(e){if(!e||e.virtual||e.type==='slaap')return'#8a8a8a';const t=T[e.type];if(e.type==='toets'||e.type==='kpb')return'#ff4d6a';if(t&&t.g==='w')return'#4fd8ff';if(e.spec||['studie','gnk','kennis','nascholing','casus','zelfstudie'].includes(e.type))return'#6dff8c';if(ACC_L.includes(e.type))return'#ffb020';if(ACC_O.includes(e.type))return'#b48cff';return'#9a9a9a'}
+function accentOf(e){if(!e||e.virtual||e.type==='slaap')return'#8a8a8a';const t=T[e.type];if(e.type==='toets'||e.type==='kpb')return'#ffb020';if(t&&t.g==='w')return'#4fd8ff';if(e.spec||['studie','gnk','kennis','nascholing','casus','zelfstudie'].includes(e.type))return'#6dff8c';if(ACC_L.includes(e.type))return'#ffb020';if(ACC_O.includes(e.type))return'#b48cff';return'#9a9a9a'}
 const tracked=e=>(e.log||[]).reduce((t,x)=>t+(x.e-x.s),0)+(e.run?Date.now()-e.run:0);
 const fmtDur=ms=>{const m=Math.round(ms/6e4);if(m<1)return'<1 min';const h=Math.floor(m/60);return h?`${h} u ${pad(m%60)} min`:`${m} min`};
 const clock=ms=>{const s=Math.floor(ms/1e3);return`${Math.floor(s/3600)}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`};
@@ -1654,7 +1566,7 @@ function sleepOn(k){
 const on=k=>{const b=onBase(k),sl=sleepOn(k);return sl.length?b.concat(sl).sort((a,c)=>(a.time||'00').localeCompare(c.time||'00')):b};
 const q=()=>$('q').value.trim().toLowerCase();
 const match=e=>!q()||e.title.toLowerCase().includes(q())||(T[e.type]?.label||'').toLowerCase().includes(q());
-const colorOf=e=>(e.type==='toets'||e.type==='kpb')?'#ff4d6a':(T[e.type]?.color||e.color||'#7d8a99');
+const colorOf=e=>T[e.type]?.color||e.color||'#7d8a99';
 
 // Tijdvakken en regels
 const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
@@ -3449,8 +3361,8 @@ drawTodo();
 
 // snelle taak via de knop + Taak
 function tdChips(p){const set=(id,h)=>{const el=$(id);if(el)el.innerHTML=h};
-  set(p+'Min',TD_MIN.map(([m,l])=>`<button type="button" data-tdmin="${m}" class="${tdOpt.min===m?'on':''}" style="--c:#5fd4c0">${l}</button>`).join(''));
-  set(p+'Due',TD_DUE.map(([v,l])=>`<button type="button" data-tddue="${v}" class="${tdOpt.due===v?'on':''}" style="--c:#ffc46b">${l}</button>`).join(''));
+  set(p+'Min',TD_MIN.map(([m,l])=>`<button type="button" data-tdmin="${m}" class="${tdOpt.min===m?'on':''}" style="--c:#4fd8ff">${l}</button>`).join(''));
+  set(p+'Due',TD_DUE.map(([v,l])=>`<button type="button" data-tddue="${v}" class="${tdOpt.due===v?'on':''}" style="--c:#ffb020">${l}</button>`).join(''));
   set(p+'Cat',TD_CAT.map(([v,l,c])=>`<button type="button" data-tdcat="${v}" class="${tdOpt.cat===v?'on':''}" style="--c:${c}">${l}</button>`).join(''));
   if($(p+'Date'))$(p+'Date').hidden=tdOpt.due!=='k';if($(p+'Prio'))$(p+'Prio').classList.toggle('on',tdOpt.prio)}
 function openTdq(o){if(o){tdOpt.due='';tdOpt.cat='';tdOpt.prio=false;$('tdqIn').value='';$('tdqDate').value='';tdChips('tdq')}$('tdq').hidden=!o;if(o)setTimeout(()=>$('tdqIn').focus(),30)}
